@@ -15,7 +15,9 @@ changes at release time.
 3. Set `info.version` in [openapi.yaml](../architecture/openapi.yaml) to `X.Y.Z`.
    `TestOpenAPIVersionMatchesTheLatestRelease` fails when it differs from the
    newest version in the changelog.
-4. Commit these as `chore: prepare vX.Y.Z` and push.
+4. Commit these as `chore: prepare vX.Y.Z` on a branch named
+   `chore/prepare-vX.Y.Z` and open a pull request into `main` (the upgrade check runs
+   on it). Tag the squash-merge commit on `main` once the pull request is merged.
 
 ## Upgrade check
 

@@ -5,6 +5,8 @@ the design in [architecture](../architecture/overview.md).
 
 ## Before changing anything
 
+0. Pull the latest `main` and branch from it: changes may be merged elsewhere at
+   almost the same time.
 1. Read [AGENTS.md](../../AGENTS.md) and the `docs/modules/<module>/` pages of
    the feature you are changing.
 2. Look at the code in related packages and follow its patterns.

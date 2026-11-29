@@ -42,4 +42,4 @@ UI work stays in `web/`; Go work stays out of it. An API change also updates
 - Add frameworks, libraries or architectural patterns without discussion.
 - Add write endpoints (data changes go through the CSV files). The one exception is the cashflow sync endpoint for enrolled devices, described in [cashflow sync](docs/modules/cashflow/sync.md) and decided in [ADR 011](docs/decisions/011-devices-write-cashflow-movements.md).
 - Add user registration or password management.
-- Create separate branches.
+- Push to `main` directly: every change goes through a pull request.
