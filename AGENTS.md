@@ -5,6 +5,19 @@ read-only JSON API under `/api/v1` (plus the cashflow sync endpoint for enrolled
 that are imported, synced and exported on every start. The frontend is a Svelte
 app in `web/` ([ADR 009](docs/decisions/009-frontend-svelte-spa.md)).
 
+## Companion repository: household-mobile
+
+The Android app [household-mobile](https://github.com/tiagorocha94/household-mobile)
+(formerly the private `household-cashflow`) is this server's other half: it adds
+cashflow movements and reads goals, budget, balances, savings, investments and
+credits. This repo defines the sync protocol ([cashflow sync](docs/modules/cashflow/sync.md)
+and its OpenAPI file), the category and budget-group names and the read endpoints.
+A new feature or a changed contract (sync fields, endpoints, category names or roles,
+the `syncApi` version) is planned for both repos together, in an order that keeps
+phones that are already installed working. Never change the other repo without the
+human's approval, and say which files and why. Always pull the latest before
+making changes there too.
+
 ## Read first
 
 - [README.md](README.md): quick start and `make` commands

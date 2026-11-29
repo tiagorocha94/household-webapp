@@ -125,4 +125,4 @@ computed fields appear would create boilerplate without benefit.
 
 The completed phone-app work is documented in
 [ADRs 020–022](../decisions/020-the-phone-app-is-the-household-app.md) and in
-the design guide of the mobile app (`household-cashflow`).
+the design guide of the mobile app ([`household-mobile`](https://github.com/tiagorocha94/household-mobile)).
