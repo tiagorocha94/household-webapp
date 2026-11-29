@@ -2,7 +2,7 @@
 
 Status: accepted and built, on the server and in the phone app
 
-Context: the phone app (`household-cashflow`) wants to show the household's
+Context: the phone app ([`household-mobile`](https://github.com/tiagorocha94/household-mobile)) wants to show the household's
 goals: totals, progress and a projection, and later a home-screen widget. The
 goals endpoints need the session cookie, and the phone only has a device token
 ([011](011-devices-write-cashflow-movements.md)), which the server accepts on

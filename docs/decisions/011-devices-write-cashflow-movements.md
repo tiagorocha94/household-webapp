@@ -3,7 +3,7 @@
 Status: accepted and built, on the server and in the phone app
 
 Context: cashflow movements are typed on the phones of the household's people
-(the mobile app, `household-cashflow`) and reached this server by appending
+(the mobile app, [`household-mobile`](https://github.com/tiagorocha94/household-mobile)) and reached this server by appending
 exported CSV files by hand. The goal is that a movement added on a phone,
 online or offline, ends up on the server by itself, and that the server becomes
 the place where the data is managed. The server runs on a personal computer
@@ -43,5 +43,6 @@ endpoint ([004](004-json-api-only-interface.md)). Everyone still sees every
 movement, but only the owner's device changes a person's movements
 ([010](010-household-data-is-shared.md)). Enrolled devices are kept in
 `devices.csv`, so a rebuilt database keeps them. The mobile app's side is in
-`household-cashflow/docs/design.md`. The server must be kept running and its CSV
+[`docs/design/sync.md`](https://github.com/tiagorocha94/household-mobile/blob/main/docs/design/sync.md)
+in household-mobile. The server must be kept running and its CSV
 files backed up.
