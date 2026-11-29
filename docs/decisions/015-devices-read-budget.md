@@ -2,7 +2,7 @@
 
 Status: accepted and built, on the server and in the phone app
 
-Context: the phone app (`household-cashflow`) gets a Budget page: what the
+Context: the phone app ([`household-mobile`](https://github.com/tiagorocha94/household-mobile)) gets a Budget page: what the
 household spent in a month by budget group, as a donut with the leftover, and
 each group's spending against its plan. The figures are the household's, not
 the phone's, so they must come from the server and not from the movements kept
