@@ -5,7 +5,7 @@ JSON API for shared goal allocation, credit contract/payment tracking, an invest
 is maintained in CSV files; the frontend lives in `web/`.
 
 The repository is called `household-webapp`; the server it builds is the
-`household-app` binary. An Android app, `household-cashflow`, is its companion: it
+`household-app` binary. An Android app, [`household-mobile`](https://github.com/tiagorocha94/household-mobile), is its companion: it
 reads from the server and adds cash-flow movements (see
 [cashflow sync](docs/modules/cashflow/sync.md)). The server and the web app work on
 their own without it.
