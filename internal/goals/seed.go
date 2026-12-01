@@ -15,6 +15,14 @@ import (
 	"github.com/tiagorocha94/household-webapp/internal/month"
 )
 
+// moduleName names the module in logs, errors and the csv state.
+const moduleName = "goals"
+
+var (
+	accountsHeader  = []string{"name", "owner", "monthly_deposit_cents"}
+	movementsHeader = []string{"account", "type", "goal", "month", "amount_cents", "description", "movement"}
+)
+
 // SeedModule imports, syncs and exports the goal CSV files and satisfies the
 // seed package's Module interface.
 type SeedModule struct{}
@@ -28,14 +36,6 @@ type movementRow struct {
 	description string
 	movement    string // sync_id of the cashflow movement it belongs to, or empty
 }
-
-// moduleName names the module in logs, errors and the csv state.
-const moduleName = "goals"
-
-var (
-	accountsHeader  = []string{"name", "owner", "monthly_deposit_cents"}
-	movementsHeader = []string{"account", "type", "goal", "month", "amount_cents", "description", "movement"}
-)
 
 // Name returns the module's name for logs and errors.
 func (SeedModule) Name() string { return moduleName }
