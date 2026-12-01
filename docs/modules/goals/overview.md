@@ -17,6 +17,10 @@ and enrolled phones can read it too ([ADR 012](../../decisions/012-devices-read-
 - Each account has a `monthly_deposit_cents`, the deposit its projection
   assumes for every future month. Every logged-in user can read every account
   ([ADR 010](../../decisions/010-household-data-is-shared.md)).
+- An account has an optional owner (`owner` in `goal_accounts.csv`); empty means
+  the household. The owner only limits who can add money from a phone: a person
+  can add a deposit to their own accounts and to those without an owner
+  ([ADR 021](../../decisions/021-details-of-money-moved.md)).
 
 ## Movements (Ledger)
 

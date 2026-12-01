@@ -7,7 +7,9 @@ deposit or contribution in the savings, investments or goals module. The two
 can drift apart without anyone noticing, and a credit payment can be forgotten.
 Linking the modules automatically was tried for goals and for savings accounts
 and removed: it added accounts, sources and options for little gain, and the
-person is happy to type both.
+person is happy to type both. A phone can now say, when it records the expense,
+which account it went to ([ADR 021](021-details-of-money-moved.md)); Home still
+compares the totals for what was typed on the web.
 
 Decision:
 - **A role on expense categories.** `cashflow_categories.csv` has a `role`

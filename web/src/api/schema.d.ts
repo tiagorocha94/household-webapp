@@ -1511,6 +1511,11 @@ export interface components {
             savings?: components["schemas"]["SyncSavingsDetail"];
             investments?: components["schemas"]["SyncInvestmentsDetail"];
             credit?: components["schemas"]["SyncCreditDetail"];
+            goals?: components["schemas"]["SyncGoalsDetail"];
+        };
+        /** @description A deposit into a goal account, for a category with the goals role. The account must be the person's own or have no owner. The deposit takes the movement's amount and its month; it names no goal, because allocations to goals follow the schedule. */
+        SyncGoalsDetail: {
+            accountId: number;
         };
         /** @description Money put into the instruments of one investment account, for a category with the investments role. The account must be the person's own or have no owner, and every instrument must belong to it. The lines may add up to less than the movement while the split is open, never to more. Sending the detail replaces the lines the movement had; no lines keeps none. */
         SyncInvestmentsDetail: {
@@ -1560,6 +1565,8 @@ export interface components {
         Account: {
             id: number;
             name: string;
+            /** @description Username of the owner; null when the account belongs to the household. Only the owner's device, or anyone's when there is none, can add money to it. */
+            owner: string | null;
             /** @description Deposit the projection assumes for each future month */
             monthlyDepositCents: number;
         };

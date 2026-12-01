@@ -20,7 +20,11 @@ Decision:
     instruments and one movement can be split across them.
   - **Credits:** the credit, the principal and interest it paid, and whether it
     is the regular payment of the month or an extraordinary one.
-  - **Goals:** nothing; they follow the movements by themselves.
+  - **Goals:** the goal account, as a deposit of the movement's amount. It
+    names no goal: allocations follow the schedule, and Home still compares the
+    month's goals-role expenses with the deposits. A goal account has an
+    optional owner, like a savings account, and a phone can use its person's
+    accounts and those with no owner.
 - **The detail is always optional.** The money may not have arrived or been
   invested yet. A movement without its detail, or with only part of it, is
   kept and marked **Details missing**, from the moment it is created. What is

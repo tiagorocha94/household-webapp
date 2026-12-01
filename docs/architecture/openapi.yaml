@@ -443,6 +443,17 @@ components:
         savings: { $ref: "#/components/schemas/SyncSavingsDetail" }
         investments: { $ref: "#/components/schemas/SyncInvestmentsDetail" }
         credit: { $ref: "#/components/schemas/SyncCreditDetail" }
+        goals: { $ref: "#/components/schemas/SyncGoalsDetail" }
+    SyncGoalsDetail:
+      type: object
+      required: [accountId]
+      description: >
+        A deposit into a goal account, for a category with the goals role. The
+        account must be the person's own or have no owner. The deposit takes
+        the movement's amount and its month; it names no goal, because
+        allocations to goals follow the schedule.
+      properties:
+        accountId: { type: integer }
     SyncInvestmentsDetail:
       type: object
       required: [entityId, lines]
@@ -510,8 +521,8 @@ components:
       properties: { id: { type: integer }, username: { type: string } }
     Account:
       type: object
-      required: [id, name, monthlyDepositCents]
-      properties: { id: { type: integer }, name: { type: string }, monthlyDepositCents: { type: integer, description: Deposit the projection assumes for each future month } }
+      required: [id, name, owner, monthlyDepositCents]
+      properties: { id: { type: integer }, name: { type: string }, owner: { type: string, nullable: true, description: "Username of the owner; null when the account belongs to the household. Only the owner's device, or anyone's when there is none, can add money to it." }, monthlyDepositCents: { type: integer, description: Deposit the projection assumes for each future month } }
     Balance:
       type: object
       required: [depositsCents, allocatedCents, expensesCents, releasedCents, coveredCents, balanceCents, unallocatedCents]

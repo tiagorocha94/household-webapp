@@ -1,6 +1,6 @@
 // Package details is the contract between cashflow and the modules that keep
 // where the money of a movement went: a savings deposit, investment
-// contributions or a credit payment, linked to the movement by its sync ID
+// contributions, a credit payment or a goal deposit, linked to the movement by its sync ID
 // (ADR 021). Cashflow only knows the Registry; each module that runs adds an
 // Applier that writes into its own tables, so cashflow never touches them and
 // a module that does not run is simply absent. An Applier runs inside the
@@ -43,6 +43,13 @@ type Detail struct {
 	Savings     *Savings
 	Investments *Investments
 	Credit      *Credit
+	Goals       *Goals
+}
+
+// Goals is a deposit into a goal account. It names no goal: the account's
+// allocations follow the schedule.
+type Goals struct {
+	AccountID int64
 }
 
 // Savings is a deposit into a savings account.
@@ -116,6 +123,9 @@ func (d *Detail) kinds() []string {
 	}
 	if d.Credit != nil {
 		out = append(out, modules.Credits)
+	}
+	if d.Goals != nil {
+		out = append(out, modules.Goals)
 	}
 	return out
 }

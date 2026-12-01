@@ -29,7 +29,7 @@ func TestPrepareDataIsRepeatableAndExports(t *testing.T) {
 
 	dir := t.TempDir()
 	writeFile(t, filepath.Join(dir, "users.csv"), "username,password\nowner,"+testutil.PasswordHash+"\n")
-	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,monthly_deposit_cents\nHousehold,36600\n")
+	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,owner,monthly_deposit_cents\nHousehold,,36600\n")
 	writeFile(t, filepath.Join(dir, "goal_account_goals.csv"),
 		"account,name,target_cents,start_month,end_month,status\nHousehold,Trip,10000,2020-01,2020-04,active\n")
 
@@ -79,13 +79,13 @@ func TestPrepareDataStopsBeforeExportOnBadCSV(t *testing.T) {
 
 	dir := t.TempDir()
 	writeFile(t, filepath.Join(dir, "users.csv"), "wrong,header\nowner,"+testutil.PasswordHash+"\n")
-	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,monthly_deposit_cents\nKeep,36600\n")
+	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,owner,monthly_deposit_cents\nKeep,,36600\n")
 
 	if err := prepareData(db, dir, modules.Set{}, testutil.Logger()); err == nil {
 		t.Fatal("prepareData() succeeded, want header error")
 	}
 	got, err := os.ReadFile(filepath.Join(dir, "goal_accounts.csv"))
-	if err != nil || string(got) != "name,monthly_deposit_cents\nKeep,36600\n" {
+	if err != nil || string(got) != "name,owner,monthly_deposit_cents\nKeep,,36600\n" {
 		t.Fatalf("goal_accounts.csv = %q, %v, want it untouched", got, err)
 	}
 }

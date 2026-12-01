@@ -9,8 +9,8 @@ import (
 )
 
 var boilerAllocations = [][]string{
-	{"Household", "allocation", "Boiler", "2020-01", "10000", ""},
-	{"Household", "allocation", "Boiler", "2020-02", "10000", ""},
+	{"Household", "allocation", "Boiler", "2020-01", "10000", "", ""},
+	{"Household", "allocation", "Boiler", "2020-02", "10000", "", ""},
 }
 
 func TestSyncFinalAllocationAbsorbsDrift(t *testing.T) {
@@ -20,7 +20,7 @@ func TestSyncFinalAllocationAbsorbsDrift(t *testing.T) {
 	dir := t.TempDir()
 
 	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
-		{"name", "monthly_deposit_cents"}, {"Household", "36600"},
+		{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "36600"},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_goals.csv"), [][]string{
 		{"account", "name", "target_cents", "start_month", "end_month", "status"},
@@ -28,8 +28,8 @@ func TestSyncFinalAllocationAbsorbsDrift(t *testing.T) {
 	})
 	// Split(10000, 3) is 3334/3333/3333, but the first month holds 3333.
 	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"), [][]string{
-		{"account", "type", "goal", "month", "amount_cents", "description"},
-		{"Household", "allocation", "Trip", "2020-01", "3333", ""},
+		{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
+		{"Household", "allocation", "Trip", "2020-01", "3333", "", ""},
 	})
 
 	if err := newRunner().Import(db, dir); err != nil {
@@ -61,14 +61,14 @@ func syncGoal(t *testing.T, status string, movements [][]string) *sql.DB {
 	db := testutil.NewDB(t)
 	dir := t.TempDir()
 	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
-		{"name", "monthly_deposit_cents"}, {"Household", "0"},
+		{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "0"},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_goals.csv"), [][]string{
 		{"account", "name", "target_cents", "start_month", "end_month", "status"},
 		{"Household", "Boiler", "20000", "2020-01", "2020-02", status},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"),
-		append([][]string{{"account", "type", "goal", "month", "amount_cents", "description"}}, movements...))
+		append([][]string{{"account", "type", "goal", "month", "amount_cents", "description", "movement"}}, movements...))
 	if err := newRunner().Import(db, dir); err != nil {
 		t.Fatalf("Import() error = %v", err)
 	}
@@ -81,7 +81,7 @@ func syncGoal(t *testing.T, status string, movements [][]string) *sql.DB {
 func TestSyncCompletedGoalReleasesLeftover(t *testing.T) {
 	t.Parallel()
 
-	movements := append([][]string{{"Household", "expense", "Boiler", "2020-02", "15000", ""}}, boilerAllocations...)
+	movements := append([][]string{{"Household", "expense", "Boiler", "2020-02", "15000", "", ""}}, boilerAllocations...)
 	db := syncGoal(t, "completed", movements)
 
 	if got := queryString(t, db, "SELECT type || ':' || amount_cents FROM goal_account_movements WHERE type IN ('release', 'cover')"); got != "release:5000" {
@@ -101,7 +101,7 @@ func TestSyncCompletedGoalReleasesLeftover(t *testing.T) {
 func TestSyncCompletedGoalCoversOverspend(t *testing.T) {
 	t.Parallel()
 
-	movements := append([][]string{{"Household", "expense", "Boiler", "2020-02", "23500", ""}}, boilerAllocations...)
+	movements := append([][]string{{"Household", "expense", "Boiler", "2020-02", "23500", "", ""}}, boilerAllocations...)
 	db := syncGoal(t, "completed", movements)
 
 	if got := queryString(t, db, "SELECT type || ':' || amount_cents FROM goal_account_movements WHERE type IN ('release', 'cover')"); got != "cover:3500" {
@@ -135,8 +135,8 @@ func TestSyncKeepsAnOldRefundAsTheClosingMovement(t *testing.T) {
 
 	// A goal the old sync completed on its own: the refund is already recorded.
 	movements := append([][]string{
-		{"Household", "expense", "Boiler", "2020-02", "15000", ""},
-		{"Household", "refund", "Boiler", "2020-03", "5000", "Goal completed: remaining balance"},
+		{"Household", "expense", "Boiler", "2020-02", "15000", "", ""},
+		{"Household", "refund", "Boiler", "2020-03", "5000", "Goal completed: remaining balance", ""},
 	}, boilerAllocations...)
 	db := syncGoal(t, "completed", movements)
 
