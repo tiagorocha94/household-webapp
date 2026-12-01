@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -144,6 +145,58 @@ func TestDemoDataStartsWithAnySetOfModules(t *testing.T) {
 					if strings.HasPrefix(name, prefix) && second[name] != want {
 						t.Errorf("%s belongs to the %s module, which does not run, but it changed", name, module)
 					}
+				}
+			}
+		})
+	}
+}
+
+// make demo moves the dates of its copy so that the latest movement is in the
+// current month. The moved copy must still start and be repeatable, whatever
+// the month, and the months must land where they should.
+func TestDemoDatesFollowTheCurrentMonth(t *testing.T) {
+	t.Parallel()
+
+	for _, now := range []string{"2026-12", "2027-03", "2028-02", "2026-11", "2026-05"} {
+		t.Run(now, func(t *testing.T) {
+			t.Parallel()
+
+			dir := t.TempDir()
+			copyDir(t, filepath.Join("..", "..", "demo"), dir)
+			cmd := exec.Command("bash", filepath.Join("..", "..", "scripts", "demo-dates.sh"), dir, now)
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("demo-dates.sh error = %v: %s", err, out)
+			}
+
+			latest := ""
+			for i, line := range strings.Split(readDir(t, dir)["cashflow_movements.csv"], "\n") {
+				fields := strings.Split(line, ",")
+				if i == 0 || len(fields) < 3 {
+					continue
+				}
+				if month := fields[2][:7]; month > latest {
+					latest = month
+				}
+			}
+			if latest != now {
+				t.Errorf("latest movement month = %s, want %s", latest, now)
+			}
+
+			db, err := database.Open(filepath.Join(t.TempDir(), "demo-dates-test.db"))
+			if err != nil {
+				t.Fatalf("database.Open() error = %v", err)
+			}
+			t.Cleanup(func() { db.Close() })
+			if err := prepareData(db, dir, modules.Set{}, testutil.Logger()); err != nil {
+				t.Fatalf("first prepareData() on the moved demo data error = %v", err)
+			}
+			first := readDir(t, dir)
+			if err := prepareData(db, dir, modules.Set{}, testutil.Logger()); err != nil {
+				t.Fatalf("second prepareData() error = %v", err)
+			}
+			for name, want := range first {
+				if got := readDir(t, dir)[name]; got != want {
+					t.Errorf("%s changed on the second start", name)
 				}
 			}
 		})
