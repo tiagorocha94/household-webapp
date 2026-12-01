@@ -23,6 +23,18 @@ ADRs rather than here.
 - Decide which main account saved money comes from.
 - Decide whether saved amounts should contribute to the savings rate.
 
+## Demo data
+
+- Make the data in `demo/` coherent between modules, and move it in
+  `scripts/demo-dates.sh` as well. Today the modules are filled in on their
+  own: for example the savings, investment and credit movements are not tied to
+  the cashflow movements that would have paid them (no `movement` links, and
+  the goals-role expenses have no matching goal deposits), so Home's "needs a
+  look" items and the totals do not tell one story. The script moves the dates
+  of every file the same way, which keeps what is there consistent, but it
+  would need to follow any new link or derived date, and a test could check
+  that the moved copy stays coherent. Not started.
+
 ## API and security
 
 - Add per-route body limits and timeouts if more write endpoints appear. Today

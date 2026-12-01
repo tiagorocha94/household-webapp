@@ -119,14 +119,21 @@ commas, signs, overflow and stale headers are rejected.
 ## Demo data
 
 `demo/` is an invented household (two users, `alex` and `sam`, both with the password
-`demo`) with every module filled in: cashflow for four months, a goals account with three
+`demo`) with every module filled in: cashflow for four months (see below for how they follow the current month), a goals account with three
 goals, a car loan, two investments and two savings accounts. It is the data the tests
 and `make demo` start from, never anyone's real data. `make demo` copies it to
 `.demo/` (ignored by git) and serves it on port 8081 with its own database, because the
 server rewrites the files it exports. `TestDemoDataStartsAndIsRepeatable` checks that it
 imports, syncs and exports, and that starting again changes nothing, so a change to
-the CSV format that the demo data does not follow fails the tests. The movements are
-dated 2026-08 to 2026-11, so a later month shows as empty.
+the CSV format that the demo data does not follow fails the tests.
+
+The movements in `demo/` are dated 2026-08 to 2026-11, but `make demo` (and the end-to-end
+tests) move every month and date of the copy by whole months so that the latest movement
+falls in the current month (`scripts/demo-dates.sh`). The demo therefore always shows this
+month and the three before it, without anyone adding data. A 31st that the new month does
+not have becomes its last day. Set `DEMO_SHIFT=0` to keep the dates as written.
+`demo/` itself never changes, so the tests that use it directly and the upgrade check
+(which runs the previous release on its own `demo/`) are not affected.
 
 ## Comparing two runs
 
