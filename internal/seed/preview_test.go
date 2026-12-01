@@ -68,7 +68,7 @@ func TestCaptureShowsRowsAddedLater(t *testing.T) {
 	}
 
 	got := before.Diff(after)
-	want := []TableChange{{Table: "goal_accounts", Added: []string{"Household | 100"}}}
+	want := []TableChange{{Table: "goal_accounts", Added: []string{"Household | 100 | "}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("Diff() = %#v, want %#v", got, want)
 	}

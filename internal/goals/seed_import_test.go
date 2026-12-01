@@ -31,9 +31,9 @@ func TestGoalImportIsIdempotentAndMirrorsCSV(t *testing.T) {
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"), [][]string{
 		movementsHeader,
-		{"Household", "deposit", "", "2026-01", "20000", ""},
-		{"Household", "allocation", "A", "2026-01", "2500", ""},
-		{"Household", "allocation", "B", "2026-01", "2500", ""},
+		{"Household", "deposit", "", "2026-01", "20000", "", ""},
+		{"Household", "allocation", "A", "2026-01", "2500", "", ""},
+		{"Household", "allocation", "B", "2026-01", "2500", "", ""},
 	})
 
 	if err := newRunner().Import(db, dir); err != nil {
@@ -75,8 +75,8 @@ func TestGoalImportIsIdempotentAndMirrorsCSV(t *testing.T) {
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"), [][]string{
 		movementsHeader,
-		{"Household", "deposit", "", "2026-01", "20000", ""},
-		{"Household", "allocation", "A", "2026-01", "2500", ""},
+		{"Household", "deposit", "", "2026-01", "20000", "", ""},
+		{"Household", "allocation", "A", "2026-01", "2500", "", ""},
 	})
 	if err := newRunner().Import(db, dir); err != nil {
 		t.Fatalf("pruning newRunner().Import() error = %v", err)
@@ -116,8 +116,8 @@ func TestGoalCSVUsesRawIntegerCents(t *testing.T) {
 	})
 	writeTestCSV(t, filepath.Join(seedDir, "goal_account_movements.csv"), [][]string{
 		{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
-		{"Household", "deposit", "", "2026-01", "20000", "Deposit"},
-		{"Household", "allocation", "Trip", "2026-01", "12345", "Allocation"},
+		{"Household", "deposit", "", "2026-01", "20000", "Deposit", ""},
+		{"Household", "allocation", "Trip", "2026-01", "12345", "Allocation", ""},
 	})
 
 	if err := newRunner().Import(db, seedDir); err != nil {

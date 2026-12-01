@@ -23,9 +23,9 @@ func newGoalsFixture(t *testing.T) (f *syncFixture, aliceAcc, bobAcc, houseAcc i
 	t.Helper()
 	f = newSyncFixture(t)
 	testutil.MustExec(t, f.db, `INSERT INTO cashflow_categories (name, direction, icon, color, role) VALUES ('objectives', 'expense', 'target', '#A855F7', 'goals')`)
-	aliceAcc = testutil.MustExec(t, f.db, `INSERT INTO goal_accounts (name, user_id) VALUES ('Alice goals', ?)`, f.aliceID)
-	bobAcc = testutil.MustExec(t, f.db, `INSERT INTO goal_accounts (name, user_id) VALUES ('Bob goals', ?)`, f.bobID)
-	houseAcc = testutil.MustExec(t, f.db, `INSERT INTO goal_accounts (name) VALUES ('Household goals')`)
+	aliceAcc = testutil.MustExec(t, f.db, `INSERT INTO goal_accounts (name, user_id, monthly_deposit_cents) VALUES ('Alice goals', ?, 0)`, f.aliceID)
+	bobAcc = testutil.MustExec(t, f.db, `INSERT INTO goal_accounts (name, user_id, monthly_deposit_cents) VALUES ('Bob goals', ?, 0)`, f.bobID)
+	houseAcc = testutil.MustExec(t, f.db, `INSERT INTO goal_accounts (name, monthly_deposit_cents) VALUES ('Household goals', 0)`)
 	f.svc.EnableDetails(details.NewRegistry(goalsdetail.Applier{}), csvstate.NewMirror(f.db, f.dir, goals.SeedModule{}))
 	return f, aliceAcc, bobAcc, houseAcc
 }

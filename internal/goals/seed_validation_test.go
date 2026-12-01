@@ -34,11 +34,11 @@ func TestGoalImportRejectsInvalidRows(t *testing.T) {
 		{"unknown status", "goal_account_goals.csv",
 			[][]string{goalsHeader, {"Household", "Trip", "100", "2026-01", "2026-02", "paused"}}, "status"},
 		{"deposit with goal", "goal_account_movements.csv",
-			[][]string{movementsHeader, {"Household", "deposit", "Trip", "2026-01", "100", ""}}, "deposits must not"},
+			[][]string{movementsHeader, {"Household", "deposit", "Trip", "2026-01", "100", "", ""}}, "deposits must not"},
 		{"allocation without goal", "goal_account_movements.csv",
-			[][]string{movementsHeader, {"Household", "allocation", "", "2026-01", "100", ""}}, "requires a goal"},
+			[][]string{movementsHeader, {"Household", "allocation", "", "2026-01", "100", "", ""}}, "requires a goal"},
 		{"bad movement month", "goal_account_movements.csv",
-			[][]string{movementsHeader, {"Household", "deposit", "", "2026-00", "100", ""}}, "month"},
+			[][]string{movementsHeader, {"Household", "deposit", "", "2026-00", "100", "", ""}}, "month"},
 	}
 
 	for _, tt := range tests {
