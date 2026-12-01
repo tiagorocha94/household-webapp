@@ -35,9 +35,9 @@ function monthsBetween(start: string, end: string): number {
 }
 
 const accounts: Schemas['Account'][] = [
-  { id: 1, name: 'Household', monthlyDepositCents: 36600 },
-  { id: 2, name: 'Personal', monthlyDepositCents: 20000 },
-  { id: 3, name: 'Holiday pot', monthlyDepositCents: 0 },
+  { id: 1, name: 'Household', owner: null, monthlyDepositCents: 36600 },
+  { id: 2, name: 'Personal', owner: null, monthlyDepositCents: 20000 },
+  { id: 3, name: 'Holiday pot', owner: null, monthlyDepositCents: 0 },
 ];
 
 interface GoalSeed {

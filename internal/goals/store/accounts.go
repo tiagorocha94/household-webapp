@@ -11,9 +11,9 @@ import (
 // ListAccounts returns all accounts, ordered by name.
 func (s *Store) ListAccounts() ([]goals.Account, error) {
 	rows, err := s.db.Query(
-		`SELECT id, name, monthly_deposit_cents, created_at
-		 FROM goal_accounts
-		 ORDER BY name ASC`,
+		`SELECT a.id, a.name, COALESCE(u.username, ''), a.monthly_deposit_cents, a.created_at
+		 FROM goal_accounts a LEFT JOIN users u ON u.id = a.user_id
+		 ORDER BY a.name ASC`,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list accounts: %w", err)
@@ -23,7 +23,7 @@ func (s *Store) ListAccounts() ([]goals.Account, error) {
 	var accounts []goals.Account
 	for rows.Next() {
 		var a goals.Account
-		if err := rows.Scan(&a.ID, &a.Name, &a.MonthlyDepositCents, &a.CreatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.Name, &a.Username, &a.MonthlyDepositCents, &a.CreatedAt); err != nil {
 			return nil, fmt.Errorf("scan account: %w", err)
 		}
 		accounts = append(accounts, a)
@@ -34,10 +34,13 @@ func (s *Store) ListAccounts() ([]goals.Account, error) {
 
 // GetAccountByID retrieves an account by its ID. Returns nil if not found.
 func (s *Store) GetAccountByID(id int64) (*goals.Account, error) {
-	row := s.db.QueryRow("SELECT id, name, monthly_deposit_cents, created_at FROM goal_accounts WHERE id = ?", id)
+	row := s.db.QueryRow(
+		`SELECT a.id, a.name, COALESCE(u.username, ''), a.monthly_deposit_cents, a.created_at
+		 FROM goal_accounts a LEFT JOIN users u ON u.id = a.user_id
+		 WHERE a.id = ?`, id)
 
 	a := &goals.Account{}
-	err := row.Scan(&a.ID, &a.Name, &a.MonthlyDepositCents, &a.CreatedAt)
+	err := row.Scan(&a.ID, &a.Name, &a.Username, &a.MonthlyDepositCents, &a.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

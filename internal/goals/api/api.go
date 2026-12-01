@@ -71,6 +71,7 @@ type apiBalance struct {
 type apiAccount struct {
 	ID                  int64       `json:"id"`
 	Name                string      `json:"name"`
+	Owner               *string     `json:"owner"`
 	MonthlyDepositCents money.Cents `json:"monthlyDepositCents"`
 }
 
@@ -211,7 +212,11 @@ func toAPIProjectionMonths(months []goals.ProjectionMonth) []apiProjectionMonth 
 }
 
 func toAPIAccount(a goals.Account) apiAccount {
-	return apiAccount{ID: a.ID, Name: a.Name, MonthlyDepositCents: a.MonthlyDepositCents}
+	var owner *string
+	if a.Username != "" {
+		owner = &a.Username
+	}
+	return apiAccount{ID: a.ID, Name: a.Name, Owner: owner, MonthlyDepositCents: a.MonthlyDepositCents}
 }
 
 func toAPIGoal(g goals.GoalSummary) apiGoal {

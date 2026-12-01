@@ -4,6 +4,8 @@ User-facing changes only. Describes what users can see and do in the application
 
 ## [Unreleased]
 
+### Goals
+- A goal account can have an owner (`owner` in `goal_accounts.csv`; empty means the household), and a phone can record an expense of a category with the goals role as a deposit into one of the person's own goal accounts or one with no owner. **Update `goal_accounts.csv` and `goal_account_movements.csv` before starting**: the first gets an `owner` column after `name`, the second a `movement` column at the end (both can stay empty). The goal account list also returns the owner.
 ### Database backups
 - Keep a daily copy of the database by setting `backup` (`dir` and `keep`) in `config.yaml`. The copy is made while the server runs, at start-up and once a day, and the oldest ones beyond `keep` are removed. Without `keep` nothing is backed up.
 

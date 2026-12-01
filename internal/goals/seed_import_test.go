@@ -3,6 +3,7 @@ package goals_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/tiagorocha94/household-webapp/internal/testutil"
@@ -15,13 +16,13 @@ func TestGoalImportIsIdempotentAndMirrorsCSV(t *testing.T) {
 	dir := t.TempDir()
 
 	goalsHeader := []string{"account", "name", "target_cents", "start_month", "end_month", "status"}
-	movementsHeader := []string{"account", "type", "goal", "month", "amount_cents", "description"}
+	movementsHeader := []string{"account", "type", "goal", "month", "amount_cents", "description", "movement"}
 
 	writeTestCSV(t, filepath.Join(dir, "users.csv"), [][]string{
 		{"username", "password"}, {"owner", testutil.PasswordHash},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
-		{"name", "monthly_deposit_cents"}, {"Household", "36600"},
+		{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "36600"},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_goals.csv"), [][]string{
 		goalsHeader,
@@ -106,15 +107,15 @@ func TestGoalCSVUsesRawIntegerCents(t *testing.T) {
 	db := testutil.NewDB(t)
 	seedDir := t.TempDir()
 	writeTestCSV(t, filepath.Join(seedDir, "goal_accounts.csv"), [][]string{
-		{"name", "monthly_deposit_cents"},
-		{"Household", "36600"},
+		{"name", "owner", "monthly_deposit_cents"},
+		{"Household", "", "36600"},
 	})
 	writeTestCSV(t, filepath.Join(seedDir, "goal_account_goals.csv"), [][]string{
 		{"account", "name", "target_cents", "start_month", "end_month", "status"},
 		{"Household", "Trip", "12345", "2026-01", "2026-12", "active"},
 	})
 	writeTestCSV(t, filepath.Join(seedDir, "goal_account_movements.csv"), [][]string{
-		{"account", "type", "goal", "month", "amount_cents", "description"},
+		{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
 		{"Household", "deposit", "", "2026-01", "20000", "Deposit"},
 		{"Household", "allocation", "Trip", "2026-01", "12345", "Allocation"},
 	})
@@ -143,10 +144,10 @@ func TestGoalCSVUsesRawIntegerCents(t *testing.T) {
 		[][]string{{"Household", "Trip", "12345", "2026-01", "2026-12", "active"}},
 	)
 	assertCSVData(t, filepath.Join(exportDir, "goal_account_movements.csv"),
-		[]string{"account", "type", "goal", "month", "amount_cents", "description"},
+		[]string{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
 		[][]string{
-			{"Household", "allocation", "Trip", "2026-01", "12345", "Allocation"},
-			{"Household", "deposit", "", "2026-01", "20000", "Deposit"},
+			{"Household", "allocation", "Trip", "2026-01", "12345", "Allocation", ""},
+			{"Household", "deposit", "", "2026-01", "20000", "Deposit", ""},
 		},
 	)
 }
@@ -158,13 +159,13 @@ func TestGoalAccountDepositIsMirroredAndExported(t *testing.T) {
 	dir := t.TempDir()
 	accountsPath := filepath.Join(dir, "goal_accounts.csv")
 
-	writeTestCSV(t, accountsPath, [][]string{{"name", "monthly_deposit_cents"}, {"Household", "36600"}})
+	writeTestCSV(t, accountsPath, [][]string{{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "36600"}})
 	if err := newRunner().Import(db, dir); err != nil {
 		t.Fatalf("newRunner().Import() error = %v", err)
 	}
 	id := queryString(t, db, "SELECT id FROM goal_accounts WHERE name = 'Household'")
 
-	writeTestCSV(t, accountsPath, [][]string{{"name", "monthly_deposit_cents"}, {"Household", "50000"}})
+	writeTestCSV(t, accountsPath, [][]string{{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "50000"}})
 	if err := newRunner().Import(db, dir); err != nil {
 		t.Fatalf("second newRunner().Import() error = %v", err)
 	}
@@ -180,7 +181,65 @@ func TestGoalAccountDepositIsMirroredAndExported(t *testing.T) {
 		t.Fatalf("newRunner().Export() error = %v", err)
 	}
 	got, err := os.ReadFile(filepath.Join(exportDir, "goal_accounts.csv"))
-	if err != nil || string(got) != "name,monthly_deposit_cents\nHousehold,50000\n" {
+	if err != nil || string(got) != "name,owner,monthly_deposit_cents\nHousehold,,50000\n" {
 		t.Errorf("exported goal_accounts.csv = %q, %v", got, err)
+	}
+}
+
+func TestGoalAccountKeepsItsOwnerAndDepositKeepsItsLink(t *testing.T) {
+	t.Parallel()
+
+	const link = "123e4567-e89b-12d3-a456-426614174000"
+	db := testutil.NewDB(t)
+	dir := t.TempDir()
+	writeTestCSV(t, filepath.Join(dir, "users.csv"), [][]string{
+		{"username", "password"},
+		{"alice", testutil.PasswordHash},
+	})
+	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
+		{"name", "owner", "monthly_deposit_cents"},
+		{"Alice goals", "alice", "0"},
+		{"Household", "", "0"},
+	})
+	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"), [][]string{
+		{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
+		{"Alice goals", "deposit", "", "2026-01", "10000", "", link},
+		{"Alice goals", "deposit", "", "2026-02", "5000", "", ""},
+	})
+	if err := newRunner().Import(db, dir); err != nil {
+		t.Fatalf("Import() error = %v", err)
+	}
+	if got := queryString(t, db, "SELECT u.username FROM goal_accounts a JOIN users u ON u.id = a.user_id WHERE a.name = 'Alice goals'"); got != "alice" {
+		t.Errorf("owner = %q, want alice", got)
+	}
+	if got := queryString(t, db, "SELECT CAST(COUNT(*) AS TEXT) FROM goal_accounts WHERE name = 'Household' AND user_id IS NULL"); got != "1" {
+		t.Errorf("household accounts without an owner = %s, want 1", got)
+	}
+	if got := queryString(t, db, "SELECT movement_sync_id FROM goal_account_movements WHERE movement_sync_id IS NOT NULL"); got != link {
+		t.Errorf("movement_sync_id = %q, want %q", got, link)
+	}
+
+	exportDir := t.TempDir()
+	if err := newRunner().Export(db, exportDir); err != nil {
+		t.Fatalf("Export() error = %v", err)
+	}
+	assertCSVData(t, filepath.Join(exportDir, "goal_accounts.csv"),
+		[]string{"name", "owner", "monthly_deposit_cents"},
+		[][]string{{"Alice goals", "alice", "0"}, {"Household", "", "0"}},
+	)
+	assertCSVData(t, filepath.Join(exportDir, "goal_account_movements.csv"),
+		[]string{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
+		[][]string{
+			{"Alice goals", "deposit", "", "2026-01", "10000", "", link},
+			{"Alice goals", "deposit", "", "2026-02", "5000", "", ""},
+		},
+	)
+
+	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
+		{"name", "owner", "monthly_deposit_cents"},
+		{"Alice goals", "nobody", "0"},
+	})
+	if err := newRunner().Import(db, dir); err == nil || !strings.Contains(err.Error(), "nobody") {
+		t.Errorf("Import() with an unknown owner error = %v, want one naming the user", err)
 	}
 }

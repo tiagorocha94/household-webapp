@@ -21,7 +21,7 @@ func writeDryRunSeed(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	writeFile(t, filepath.Join(dir, "users.csv"), "username,password\nowner,"+testutil.PasswordHash+"\n")
-	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,monthly_deposit_cents\nHousehold,36600\n")
+	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,owner,monthly_deposit_cents\nHousehold,,36600\n")
 	writeFile(t, filepath.Join(dir, "goal_account_goals.csv"), dryRunGoalsCSV)
 	return dir
 }
@@ -103,7 +103,7 @@ func TestPreviewStartupSeesAChangedCSVFile(t *testing.T) {
 		t.Fatalf("prepareData() error = %v", err)
 	}
 
-	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,monthly_deposit_cents\nHousehold,50000\n")
+	writeFile(t, filepath.Join(dir, "goal_accounts.csv"), "name,owner,monthly_deposit_cents\nHousehold,,50000\n")
 	var out bytes.Buffer
 	if err := previewStartup(&out, dbPath, dir, modules.Set{}, testutil.Logger()); err != nil {
 		t.Fatalf("previewStartup() error = %v", err)

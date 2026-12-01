@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/tiagorocha94/household-webapp/internal/csvdata"
+	"github.com/tiagorocha94/household-webapp/internal/csvstate"
 	"github.com/tiagorocha94/household-webapp/internal/database"
 	"github.com/tiagorocha94/household-webapp/internal/money"
 	"github.com/tiagorocha94/household-webapp/internal/month"
@@ -25,23 +26,39 @@ type movementRow struct {
 	month       string
 	amountCents money.Cents
 	description string
+	movement    string // sync_id of the cashflow movement it belongs to, or empty
 }
 
+// moduleName names the module in logs, errors and the csv state.
+const moduleName = "goals"
+
+var (
+	accountsHeader  = []string{"name", "owner", "monthly_deposit_cents"}
+	movementsHeader = []string{"account", "type", "goal", "month", "amount_cents", "description", "movement"}
+)
+
 // Name returns the module's name for logs and errors.
-func (SeedModule) Name() string { return "goals" }
+func (SeedModule) Name() string { return moduleName }
 
 // Files lists the CSV files the module imports, with their headers.
 func (SeedModule) Files() []csvdata.File {
 	return []csvdata.File{
-		{Name: "goal_accounts.csv", Header: []string{"name", "monthly_deposit_cents"}},
+		{Name: "goal_accounts.csv", Header: accountsHeader},
 		{Name: "goal_account_goals.csv", Header: []string{"account", "name", "target_cents", "start_month", "end_month", "status"}},
-		{Name: "goal_account_movements.csv", Header: []string{"account", "type", "goal", "month", "amount_cents", "description"}},
+		{Name: "goal_account_movements.csv", Header: movementsHeader},
 	}
 }
 
 // Import mirrors the goal CSV files that exist into the database.
 func (SeedModule) Import(tx *sql.Tx, files map[string][][]string, log *slog.Logger) error {
 	return applyGoals(tx, files, log)
+}
+
+// AfterExport records that the files now hold everything in the database. The
+// seed runner calls it once they are written, at start-up, before a device can
+// change anything.
+func (SeedModule) AfterExport(db *sql.DB) error {
+	return csvstate.MarkWritten(db, moduleName)
 }
 
 // Sync inserts the allocations that are due and settles the goals that were
@@ -72,7 +89,7 @@ func (SeedModule) Export(db *sql.DB) ([]csvdata.Table, error) {
 }
 
 func (m movementRow) key() string {
-	return fmt.Sprintf("%s|%d|%s|%d|%s", m.movType, m.goalID, m.month, m.amountCents, m.description)
+	return fmt.Sprintf("%s|%d|%s|%d|%s|%s", m.movType, m.goalID, m.month, m.amountCents, m.description, m.movement)
 }
 
 func applyGoals(tx *sql.Tx, files map[string][][]string, log *slog.Logger) error {
@@ -86,6 +103,17 @@ func applyGoals(tx *sql.Tx, files map[string][][]string, log *slog.Logger) error
 			return fmt.Errorf("goal_account_goals.csv: %w", err)
 		}
 	}
+	// Devices write deposits. When they changed the database after the files
+	// were last written, the files are older and importing them would undo
+	// that; the export that follows rewrites them.
+	behind, err := csvstate.Behind(tx, moduleName)
+	if err != nil {
+		return err
+	}
+	if behind {
+		log.Warn("not importing goal movements: the database has changes the files do not have yet")
+		return nil
+	}
 	if rows, ok := files["goal_account_movements.csv"]; ok {
 		if err := mirrorMovements(tx, rows); err != nil {
 			return fmt.Errorf("goal_account_movements.csv: %w", err)
@@ -97,8 +125,8 @@ func applyGoals(tx *sql.Tx, files map[string][][]string, log *slog.Logger) error
 func mirrorAccounts(q database.Querier, rows [][]string, log *slog.Logger) error {
 	keep := make(map[string]bool, len(rows))
 	for i, row := range rows {
-		if len(row) < 2 {
-			return fmt.Errorf("row %d: expected 2 columns", i+2)
+		if len(row) < 3 {
+			return fmt.Errorf("row %d: expected 3 columns", i+2)
 		}
 		name := strings.TrimSpace(row[0])
 		if name == "" {
@@ -108,17 +136,24 @@ func mirrorAccounts(q database.Querier, rows [][]string, log *slog.Logger) error
 			return fmt.Errorf("row %d: account %q is listed more than once", i+2, name)
 		}
 		keep[name] = true
-		deposit, err := csvdata.ParseNonNegativeCents(row[1], "monthly_deposit_cents")
+		userID, err := getOptionalUserID(q, strings.TrimSpace(row[1]))
 		if err != nil {
 			return fmt.Errorf("row %d: %w", i+2, err)
 		}
-		// The update only fires when the deposit changed, so IDs stay untouched
-		// when the CSV matches the database.
+		deposit, err := csvdata.ParseNonNegativeCents(row[2], "monthly_deposit_cents")
+		if err != nil {
+			return fmt.Errorf("row %d: %w", i+2, err)
+		}
+		// The update only fires when the owner or the deposit changed, so IDs
+		// stay untouched when the CSV matches the database.
 		if _, err := q.Exec(
-			`INSERT INTO goal_accounts (name, monthly_deposit_cents) VALUES (?, ?)
-			 ON CONFLICT(name) DO UPDATE SET monthly_deposit_cents = excluded.monthly_deposit_cents
-			 WHERE goal_accounts.monthly_deposit_cents IS NOT excluded.monthly_deposit_cents`,
-			name, deposit,
+			`INSERT INTO goal_accounts (name, user_id, monthly_deposit_cents) VALUES (?, ?, ?)
+			 ON CONFLICT(name) DO UPDATE SET
+			   user_id = excluded.user_id,
+			   monthly_deposit_cents = excluded.monthly_deposit_cents
+			 WHERE goal_accounts.user_id IS NOT excluded.user_id
+			    OR goal_accounts.monthly_deposit_cents IS NOT excluded.monthly_deposit_cents`,
+			name, userID, deposit,
 		); err != nil {
 			return fmt.Errorf("row %d: upsert account %s: %w", i+2, name, err)
 		}
@@ -266,6 +301,11 @@ func mirrorMovements(q database.Querier, rows [][]string) error {
 		if len(row) >= 6 {
 			movement.description = strings.TrimSpace(row[5])
 		}
+		if len(row) >= 7 {
+			if movement.movement, err = csvdata.ParseMovementID(row[6]); err != nil {
+				return fmt.Errorf("row %d: %w", i+2, err)
+			}
+		}
 		if err := validateMovementSeed(movement); err != nil {
 			return fmt.Errorf("row %d: %w", i+2, err)
 		}
@@ -286,11 +326,11 @@ func mirrorMovements(q database.Querier, rows [][]string) error {
 		}
 
 		changed, err := csvdata.ClearIfChanged(q, "goal_account_movements", "account_id", accountID,
-			`SELECT type, COALESCE(goal_id, 0), month, amount_cents, COALESCE(description, '')
+			`SELECT type, COALESCE(goal_id, 0), month, amount_cents, COALESCE(description, ''), COALESCE(movement_sync_id, '')
 			 FROM goal_account_movements WHERE account_id = ?`,
 			func(r *sql.Rows) (string, error) {
 				var m movementRow
-				if err := r.Scan(&m.movType, &m.goalID, &m.month, &m.amountCents, &m.description); err != nil {
+				if err := r.Scan(&m.movType, &m.goalID, &m.month, &m.amountCents, &m.description, &m.movement); err != nil {
 					return "", err
 				}
 				return m.key(), nil
@@ -303,9 +343,9 @@ func mirrorMovements(q database.Querier, rows [][]string) error {
 		}
 		for _, m := range desired {
 			if _, err := q.Exec(
-				`INSERT INTO goal_account_movements (account_id, goal_id, type, amount_cents, month, description)
-				 VALUES (?, NULLIF(?, 0), ?, ?, ?, NULLIF(?, ''))`,
-				accountID, m.goalID, m.movType, m.amountCents, m.month, m.description,
+				`INSERT INTO goal_account_movements (account_id, goal_id, type, amount_cents, month, description, movement_sync_id)
+				 VALUES (?, NULLIF(?, 0), ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''))`,
+				accountID, m.goalID, m.movType, m.amountCents, m.month, m.description, m.movement,
 			); err != nil {
 				return fmt.Errorf("insert %s movement: %w", m.movType, err)
 			}
@@ -321,6 +361,18 @@ func canonicalMovementType(t string) string {
 		return MovementRelease
 	}
 	return t
+}
+
+// getOptionalUserID returns the id of the user, or nil for no owner.
+func getOptionalUserID(q database.Querier, username string) (any, error) {
+	if username == "" {
+		return nil, nil
+	}
+	var id int64
+	if err := q.QueryRow("SELECT id FROM users WHERE username = ?", username).Scan(&id); err != nil {
+		return nil, fmt.Errorf("user %q not found: %w", username, err)
+	}
+	return id, nil
 }
 
 func getAccountIDByName(q database.Querier, accountName string) (int64, error) {
@@ -342,20 +394,23 @@ func getGoalID(q database.Querier, accountID int64, goalName string) (int64, err
 }
 
 func exportAccounts(db *sql.DB) ([][]string, error) {
-	rows, err := db.Query("SELECT name, monthly_deposit_cents FROM goal_accounts ORDER BY name ASC")
+	rows, err := db.Query(
+		`SELECT a.name, COALESCE(u.username, ''), a.monthly_deposit_cents
+		 FROM goal_accounts a LEFT JOIN users u ON u.id = a.user_id
+		 ORDER BY a.name ASC`)
 	if err != nil {
 		return nil, fmt.Errorf("query accounts: %w", err)
 	}
 	defer rows.Close()
 
-	result := [][]string{{"name", "monthly_deposit_cents"}}
+	result := [][]string{accountsHeader}
 	for rows.Next() {
-		var name string
+		var name, owner string
 		var deposit money.Cents
-		if err := rows.Scan(&name, &deposit); err != nil {
+		if err := rows.Scan(&name, &owner, &deposit); err != nil {
 			return nil, fmt.Errorf("scan account: %w", err)
 		}
-		result = append(result, []string{name, csvdata.FormatCents(deposit)})
+		result = append(result, []string{name, owner, csvdata.FormatCents(deposit)})
 	}
 
 	return result, rows.Err()
@@ -388,7 +443,7 @@ func exportGoals(db *sql.DB) ([][]string, error) {
 
 func exportMovements(db *sql.DB) ([][]string, error) {
 	rows, err := db.Query(
-		`SELECT a.name, m.type, COALESCE(g.name, ''), m.month, m.amount_cents, COALESCE(m.description, '')
+		`SELECT a.name, m.type, COALESCE(g.name, ''), m.month, m.amount_cents, COALESCE(m.description, ''), COALESCE(m.movement_sync_id, '')
 		 FROM goal_account_movements m
 		 JOIN goal_accounts a ON m.account_id = a.id
 		 LEFT JOIN goal_account_goals g ON m.goal_id = g.id
@@ -399,14 +454,14 @@ func exportMovements(db *sql.DB) ([][]string, error) {
 	}
 	defer rows.Close()
 
-	result := [][]string{{"account", "type", "goal", "month", "amount_cents", "description"}}
+	result := [][]string{movementsHeader}
 	for rows.Next() {
-		var account, movType, goal, month, description string
+		var account, movType, goal, month, description, movement string
 		var amount money.Cents
-		if err := rows.Scan(&account, &movType, &goal, &month, &amount, &description); err != nil {
+		if err := rows.Scan(&account, &movType, &goal, &month, &amount, &description, &movement); err != nil {
 			return nil, fmt.Errorf("scan movement: %w", err)
 		}
-		result = append(result, []string{account, movType, goal, month, csvdata.FormatCents(amount), description})
+		result = append(result, []string{account, movType, goal, month, csvdata.FormatCents(amount), description, movement})
 	}
 
 	return result, rows.Err()

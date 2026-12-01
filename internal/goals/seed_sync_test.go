@@ -20,7 +20,7 @@ func TestSyncFinalAllocationAbsorbsDrift(t *testing.T) {
 	dir := t.TempDir()
 
 	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
-		{"name", "monthly_deposit_cents"}, {"Household", "36600"},
+		{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "36600"},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_goals.csv"), [][]string{
 		{"account", "name", "target_cents", "start_month", "end_month", "status"},
@@ -28,7 +28,7 @@ func TestSyncFinalAllocationAbsorbsDrift(t *testing.T) {
 	})
 	// Split(10000, 3) is 3334/3333/3333, but the first month holds 3333.
 	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"), [][]string{
-		{"account", "type", "goal", "month", "amount_cents", "description"},
+		{"account", "type", "goal", "month", "amount_cents", "description", "movement"},
 		{"Household", "allocation", "Trip", "2020-01", "3333", ""},
 	})
 
@@ -61,14 +61,14 @@ func syncGoal(t *testing.T, status string, movements [][]string) *sql.DB {
 	db := testutil.NewDB(t)
 	dir := t.TempDir()
 	writeTestCSV(t, filepath.Join(dir, "goal_accounts.csv"), [][]string{
-		{"name", "monthly_deposit_cents"}, {"Household", "0"},
+		{"name", "owner", "monthly_deposit_cents"}, {"Household", "", "0"},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_goals.csv"), [][]string{
 		{"account", "name", "target_cents", "start_month", "end_month", "status"},
 		{"Household", "Boiler", "20000", "2020-01", "2020-02", status},
 	})
 	writeTestCSV(t, filepath.Join(dir, "goal_account_movements.csv"),
-		append([][]string{{"account", "type", "goal", "month", "amount_cents", "description"}}, movements...))
+		append([][]string{{"account", "type", "goal", "month", "amount_cents", "description", "movement"}}, movements...))
 	if err := newRunner().Import(db, dir); err != nil {
 		t.Fatalf("Import() error = %v", err)
 	}

@@ -34,6 +34,7 @@ import (
 	"github.com/tiagorocha94/household-webapp/internal/details"
 	"github.com/tiagorocha94/household-webapp/internal/goals"
 	goalsapi "github.com/tiagorocha94/household-webapp/internal/goals/api"
+	goalsdetail "github.com/tiagorocha94/household-webapp/internal/goals/detail"
 	goalsservice "github.com/tiagorocha94/household-webapp/internal/goals/service"
 	goalsstore "github.com/tiagorocha94/household-webapp/internal/goals/store"
 	"github.com/tiagorocha94/household-webapp/internal/investments"
@@ -220,6 +221,10 @@ func newSeedRunner(logger *slog.Logger, enabled modules.Set) *seed.Runner {
 func detailModules(db *sql.DB, seedDir string, enabled modules.Set) (*details.Registry, []cashflowservice.Mirror) {
 	var appliers []details.Applier
 	var mirrors []cashflowservice.Mirror
+	if enabled.Has(modules.Goals) {
+		appliers = append(appliers, goalsdetail.Applier{})
+		mirrors = append(mirrors, csvstate.NewMirror(db, seedDir, goals.SeedModule{}))
+	}
 	if enabled.Has(modules.Savings) {
 		appliers = append(appliers, savingsdetail.Applier{})
 		mirrors = append(mirrors, csvstate.NewMirror(db, seedDir, savings.SeedModule{}))

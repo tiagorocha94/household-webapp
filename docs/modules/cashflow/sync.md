@@ -40,7 +40,7 @@ in the authentication guide.
   exists, and a lowercase UUID. The description is trimmed.
 - **`detail`** (upsert, optional) says where the money went, in the same
   request and the same transaction as the movement, so they arrive together or
-  not at all. A detail holds one kind (savings, investments or credit):
+  not at all. A detail holds one kind (savings, investments, credit or goals):
   `"detail": {"savings": {"accountId": 3, "valueCents": 120000}}` adds a
   deposit of the movement's amount, in the movement's month, to that account.
   `valueCents` is the value seen now and is optional; leaving it out records
@@ -71,6 +71,13 @@ in the authentication guide.
   movement without a `detail` moves it to the new month, and is refused if the
   amount no longer matches, or the month already has a regular payment.
   `credit_payments.csv` is rewritten after the batch.
+  Goals: `"detail": {"goals": {"accountId": 2}}` adds a deposit of the
+  movement's amount, in the movement's month, to that goal account. It names no
+  goal: allocations to goals follow the schedule, and Home keeps comparing the
+  month's goals-role expenses with the deposits. The category must have the
+  `goals` role and the account must be the person's own or have no owner.
+  A later change of the movement without a `detail` moves the deposit to its
+  month and amount. `goal_account_movements.csv` is rewritten after the batch.
 - **`delete`** removes the movement and its detail; snapshots stay. Deleting one that does not exist is fine.
 - Both are **idempotent**: sending a batch again changes nothing, not even the
   CSV revision, so a phone that lost the answer can simply send it again. If the
