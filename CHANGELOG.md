@@ -4,6 +4,10 @@ User-facing changes only. Describes what users can see and do in the application
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-03
+
+Goal accounts can have an owner and a phone can deposit into them; the server can also back up its database and create each month's goal allocations by itself. **Update the two goals CSV files before starting** (see Goals).
+
 ### Goals
 - A goal account can have an owner (`owner` in `goal_accounts.csv`; empty means the household), and a phone can record an expense of a category with the goals role as a deposit into one of the person's own goal accounts or one with no owner. **Update `goal_accounts.csv` and `goal_account_movements.csv` before starting**: the first gets an `owner` column after `name`, the second a `movement` column at the end (both can stay empty). The goal account list also returns the owner.
 ### Database backups
