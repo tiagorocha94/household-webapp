@@ -78,6 +78,14 @@ in the authentication guide.
   `goals` role and the account must be the person's own or have no owner.
   A later change of the movement without a `detail` moves the deposit to its
   month and amount. `goal_account_movements.csv` is rewritten after the batch.
+  Insurance (planned, not built yet, [ADR 024](../../decisions/024-insurance-module.md)):
+  `"detail": {"insurance": {"policyId": 3}}` will add a payment of the
+  movement's amount, in the movement's month, on that policy. The category
+  must have the `insurance` role; policies have no owner, so anyone can pay one;
+  the month must be within the policy's months. A later change of the movement
+  without a `detail` moves the payment to its month and amount, and is refused
+  if the new month is outside the policy's months.
+  `insurance_payments.csv` is rewritten after the batch.
 - **`delete`** removes the movement and its detail; snapshots stay. Deleting one that does not exist is fine.
 - Both are **idempotent**: sending a batch again changes nothing, not even the
   CSV revision, so a phone that lost the answer can simply send it again. If the

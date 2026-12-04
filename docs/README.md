@@ -4,7 +4,7 @@
 |--------|---------------|
 | [architecture](architecture/overview.md) | How the system is built: [overview](architecture/overview.md) · [CSV seed and export](architecture/csv-seed.md) · [database backups](architecture/backups.md) · [authentication](architecture/authentication.md) · [database conventions](architecture/database.md) · [frontend](architecture/frontend.md) · [API reference](architecture/openapi.yaml) |
 | [development](development/workflow.md) | Working on the code: [workflow](development/workflow.md) · [code style](development/code-style.md) · [changelog guidelines](development/changelog-guidelines.md) · [releasing](development/releasing.md) · [backlog](development/backlog.md) |
-| modules | [Home overview](modules/home/overview.md) · [Goals](modules/goals/overview.md) ([schema](modules/goals/schema.md), [csv](modules/goals/csv.md)) · [Credits](modules/credits/overview.md) ([schema](modules/credits/schema.md), [csv](modules/credits/csv.md)) · [Investments](modules/investments/overview.md) ([schema](modules/investments/schema.md), [csv](modules/investments/csv.md)) · [Savings](modules/savings/overview.md) ([schema](modules/savings/schema.md), [csv](modules/savings/csv.md)) · [Cashflow](modules/cashflow/overview.md) ([schema](modules/cashflow/schema.md), [csv](modules/cashflow/csv.md), [sync](modules/cashflow/sync.md), [budget groups](modules/cashflow/budgets.md)) |
+| modules | [Home overview](modules/home/overview.md) · [Goals](modules/goals/overview.md) ([schema](modules/goals/schema.md), [csv](modules/goals/csv.md)) · [Credits](modules/credits/overview.md) ([schema](modules/credits/schema.md), [csv](modules/credits/csv.md)) · [Investments](modules/investments/overview.md) ([schema](modules/investments/schema.md), [csv](modules/investments/csv.md)) · [Savings](modules/savings/overview.md) ([schema](modules/savings/schema.md), [csv](modules/savings/csv.md)) · [Insurance](modules/insurance/overview.md) ([schema](modules/insurance/schema.md), [csv](modules/insurance/csv.md); not built yet) · [Cashflow](modules/cashflow/overview.md) ([schema](modules/cashflow/schema.md), [csv](modules/cashflow/csv.md), [sync](modules/cashflow/sync.md), [budget groups](modules/cashflow/budgets.md)) |
 | [decisions](#decisions) | One record per lasting choice, below |
 
 ## Conventions for these docs
@@ -44,3 +44,4 @@
 - [021 Details of money moved are written from the phone](decisions/021-details-of-money-moved.md)
 - [022 Enrolled devices read savings, investments and credits](decisions/022-devices-read-savings-investments-credits.md)
 - [023 Goals are closed by hand and settle to zero](decisions/023-goals-are-closed-by-hand.md)
+- [024 Insurance is its own module, linked to movements and credits](decisions/024-insurance-module.md)

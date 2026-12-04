@@ -58,7 +58,8 @@ ADRs rather than here.
   and taxes.
 - Chores, shared lists, a household calendar and household documents: see
   [Shared household modules](#shared-household-modules).
-- Track taxes and insurance policies (assets are parked, see [Net worth](#net-worth)).
+- Track taxes (assets are parked, see [Net worth](#net-worth)). Insurance
+  policies are decided in [ADR 024](../decisions/024-insurance-module.md).
 
 ## Shared household modules
 

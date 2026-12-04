@@ -2,8 +2,10 @@
 
 The server is made of five feature modules, and each one can run on its own:
 [cashflow](cashflow/), [goals](goals/), [savings](savings/), [credits](credits/)
-and [investments](investments/). The authentication, the Home overview and the
-shell of the web app are always there.
+and [investments](investments/). A sixth, [insurance](insurance/), is agreed
+but not built yet ([ADR 024](../decisions/024-insurance-module.md)); it will
+plug in the same way, with its own applier for movement details. The
+authentication, the Home overview and the shell of the web app are always there.
 
 ## Choosing the modules
 
