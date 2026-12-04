@@ -50,4 +50,4 @@ jobs:
       - name: build this code
         run: go build -o "$RUNNER_TEMP/household-new" ./cmd/server/
       - name: upgrade check
-        run: scripts/upgrade-check.sh "$RUNNER_TEMP/household-previous" "$RUNNER_TEMP/previous/demo" "$RUNNER_TEMP/household-new"
+        run: scripts/upgrade-check.sh "$RUNNER_TEMP/household-previous" "$RUNNER_TEMP/previous/demo" "$RUNNER_TEMP/household-new" scripts/upgrade-seed-update.sh scripts/upgrade-answers-update.sh
