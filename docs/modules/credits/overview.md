@@ -54,6 +54,22 @@ The status is derived, never stored: `paid_off` when outstanding principal is
 zero, otherwise `active`. Correcting the payment history changes it
 immediately. Payments are actual transactions and are never generated.
 
+## Real cost
+
+Planned, not built yet ([ADR 024](../../decisions/024-insurance-module.md)).
+A credit can be required to have insurance policies, such as a life and a home
+policy for a mortgage. Each such policy names the credit in the
+[insurance module](../insurance/overview.md). The real cost of a credit is
+
+```text
+real cost = principal paid + interest paid + insurance paid on its linked policies
+```
+
+where every payment of a linked policy counts, whatever its month. The page
+that shows the credit puts it together from the credits and insurance reads;
+this module does not read the insurance tables. Without the insurance module
+the credit shows its total paid as before.
+
 ## Access
 
 Web sessions and device tokens can read every contract and payment
