@@ -8,12 +8,14 @@
 #   - the CSV files are the same as before the upgrade.
 # An answer that differs on purpose (a field this release adds) shows up in the diff; judge it.
 #
-#   scripts/upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY [SEED_UPDATE_SCRIPT]
+#   scripts/upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY [SEED_UPDATE_SCRIPT [ANSWERS_UPDATE_SCRIPT]]
 #
 # OLD_DEMO_DIR is the demo/ folder of the previous release (its data, in the format it wrote).
 # SEED_UPDATE_SCRIPT (scripts/upgrade-seed-update.sh) does what the release's changelog tells a person
 # to do to the seed files before starting; it gets the seed folder and runs after the old server has
-# stopped, so the CSV comparison starts from the updated files.
+# stopped, so the CSV comparison starts from the updated files. ANSWERS_UPDATE_SCRIPT
+# (scripts/upgrade-answers-update.sh) gets the folder of the saved old answers and changes them as
+# the release changes them on purpose (a field it adds), so only the unexpected shows in the diff.
 # Needs bash, curl and jq. Set UPGRADE_PORT to change the port (18081). The work is done in a
 # temporary folder that is kept when the check fails and removed when it passes.
 set -euo pipefail
@@ -22,6 +24,7 @@ old_bin="${1:?usage: upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY}"
 old_demo="${2:?usage: upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY}"
 new_bin="${3:?usage: upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY}"
 seed_update="${4:-}"
+answers_update="${5:-}"
 here="$(cd "$(dirname "$0")" && pwd)"
 port="${UPGRADE_PORT:-18081}"
 base="http://127.0.0.1:$port"
@@ -97,6 +100,10 @@ echo "== what the new server would change (dry run)"
 run new "$new_bin"
 snapshot after
 stop_server
+
+if [ -n "$answers_update" ]; then
+	bash "$answers_update" "$work/before"
+fi
 
 status=0
 if ! diff -r "$work/seed-before" "$work/seed"; then
