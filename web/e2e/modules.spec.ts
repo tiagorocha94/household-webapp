@@ -2,11 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 // The modules each project runs (playwright.config.ts), by project name.
 const RUNNING: Record<string, string[]> = {
-  all: ['cashflow', 'goals', 'savings', 'credits', 'investments'],
+  all: ['cashflow', 'goals', 'savings', 'credits', 'investments', 'insurance'],
   cashflow: ['cashflow'],
   'goals+savings': ['goals', 'savings'],
 };
-const ALL = RUNNING.all;
+// The modules with pages and a Home section. Insurance has neither yet (ADR 024).
+const ALL = RUNNING.all.filter((module) => module !== 'insurance');
 
 async function signIn(page: Page) {
   await page.goto('/');
