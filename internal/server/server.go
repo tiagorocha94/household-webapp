@@ -14,6 +14,7 @@ import (
 	cashflowapi "github.com/tiagorocha94/household-webapp/internal/cashflow/api"
 	creditsapi "github.com/tiagorocha94/household-webapp/internal/credits/api"
 	goalsapi "github.com/tiagorocha94/household-webapp/internal/goals/api"
+	insuranceapi "github.com/tiagorocha94/household-webapp/internal/insurance/api"
 	investmentsapi "github.com/tiagorocha94/household-webapp/internal/investments/api"
 	"github.com/tiagorocha94/household-webapp/internal/modules"
 	overviewapi "github.com/tiagorocha94/household-webapp/internal/overview/api"
@@ -48,12 +49,13 @@ type Server struct {
 	creditsHandler     *creditsapi.Handler
 	investmentsHandler *investmentsapi.Handler
 	savingsHandler     *savingsapi.Handler
+	insuranceHandler   *insuranceapi.Handler
 	cashflowHandler    *cashflowapi.Handler
 	overviewHandler    *overviewapi.Handler
 }
 
 // New creates a new Server with the given dependencies.
-func New(logger *slog.Logger, version, addr string, authService *authservice.Service, authHandler *authapi.Handler, goalsHandler *goalsapi.Handler, creditsHandler *creditsapi.Handler, investmentsHandler *investmentsapi.Handler, savingsHandler *savingsapi.Handler, cashflowHandler *cashflowapi.Handler, overviewHandler *overviewapi.Handler, opts Options) *Server {
+func New(logger *slog.Logger, version, addr string, authService *authservice.Service, authHandler *authapi.Handler, goalsHandler *goalsapi.Handler, creditsHandler *creditsapi.Handler, investmentsHandler *investmentsapi.Handler, savingsHandler *savingsapi.Handler, insuranceHandler *insuranceapi.Handler, cashflowHandler *cashflowapi.Handler, overviewHandler *overviewapi.Handler, opts Options) *Server {
 	s := &Server{
 		logger:             logger,
 		version:            version,
@@ -67,6 +69,7 @@ func New(logger *slog.Logger, version, addr string, authService *authservice.Ser
 		creditsHandler:     creditsHandler,
 		investmentsHandler: investmentsHandler,
 		savingsHandler:     savingsHandler,
+		insuranceHandler:   insuranceHandler,
 		cashflowHandler:    cashflowHandler,
 		overviewHandler:    overviewHandler,
 	}
@@ -130,7 +133,7 @@ func (s *Server) routes() {
 	s.router.HandleFunc("POST /api/v1/devices/enrol", s.authHandler.Enrol)
 
 	// JSON API: read-only, authenticated with the session cookie. The goals,
-	// credits, investments and savings routes (and the budget and own balance
+	// credits, investments, savings and insurance routes (and the budget and own balance
 	// below) also take a device token, so the phone can show them.
 	if s.modules.Has(modules.Goals) {
 		s.router.Handle("GET /api/v1/goals/accounts", s.handleReadable("list goal accounts", s.goalsHandler.ListAccounts))
@@ -165,6 +168,12 @@ func (s *Server) routes() {
 		s.router.Handle("GET /api/v1/savings/accounts/{id}", s.handleReadable("get savings account", s.savingsHandler.GetAccount))
 		s.router.Handle("GET /api/v1/savings/accounts/{id}/movements", s.handleReadable("list savings movements", s.savingsHandler.ListMovements))
 		s.router.Handle("GET /api/v1/savings/accounts/{id}/snapshots", s.handleReadable("list savings snapshots", s.savingsHandler.ListSnapshots))
+	}
+
+	if s.modules.Has(modules.Insurance) {
+		s.router.Handle("GET /api/v1/insurance", s.handleReadable("list insurance policies", s.insuranceHandler.ListPolicies))
+		s.router.Handle("GET /api/v1/insurance/{id}", s.handleReadable("get insurance policy", s.insuranceHandler.GetPolicy))
+		s.router.Handle("GET /api/v1/insurance/{id}/payments", s.handleReadable("list insurance payments", s.insuranceHandler.ListPayments))
 	}
 
 	if s.modules.Has(modules.Cashflow) {

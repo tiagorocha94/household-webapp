@@ -67,6 +67,7 @@ func TestDisabledModulesHaveNoRoutes(t *testing.T) {
 		{"/api/v1/savings/accounts", http.StatusNotFound},
 		{"/api/v1/credits", http.StatusNotFound},
 		{"/api/v1/investments/entities", http.StatusNotFound},
+		{"/api/v1/insurance", http.StatusNotFound},
 	}
 	for _, tt := range tests {
 		t.Run(tt.path, func(t *testing.T) {

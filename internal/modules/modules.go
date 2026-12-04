@@ -16,6 +16,7 @@ const (
 	Savings     = "savings"
 	Credits     = "credits"
 	Investments = "investments"
+	Insurance   = "insurance"
 )
 
 // Set is the modules a server runs. The zero value runs all of them, so code
@@ -26,7 +27,7 @@ type Set struct {
 
 // All returns every module, in the order they are listed everywhere.
 func All() []string {
-	return []string{Cashflow, Goals, Savings, Credits, Investments}
+	return []string{Cashflow, Goals, Savings, Credits, Investments, Insurance}
 }
 
 // NewSet returns the set of the given modules; none given means all. An

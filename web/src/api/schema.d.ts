@@ -77,7 +77,7 @@ export interface paths {
                             /** @description The version of the sync protocol (POST /sync/cashflow). It goes up when a change would break an app built for the old one. */
                             syncApi: number;
                             /** @description The feature modules this server runs (set by modules in config.yaml). The routes of a module that is not listed answer 404. */
-                            modules: ("cashflow" | "goals" | "savings" | "credits" | "investments")[];
+                            modules: ("cashflow" | "goals" | "savings" | "credits" | "investments" | "insurance")[];
                         };
                     };
                 };
@@ -974,6 +974,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/insurance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Insurance policies with their figures, active ones first, then by name */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InsurancePolicy"][];
+                    };
+                };
+                401: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insurance/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Insurance policy with its figures */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InsurancePolicy"];
+                    };
+                };
+                400: components["responses"]["Error"];
+                401: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insurance/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Premiums paid on a policy, newest month first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InsurancePayment"][];
+                    };
+                };
+                400: components["responses"]["Error"];
+                401: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/investments/entities": {
         parameters: {
             query?: never;
@@ -1683,6 +1802,36 @@ export interface components {
             principalCents: number;
             interestCents: number;
             totalCents: number;
+            description: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        InsurancePolicy: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            kind: "life" | "home" | "car" | "health" | "other";
+            insurer: string;
+            policyNumber: string;
+            startMonth: string;
+            /** @description The last month of the policy; null when it has none. */
+            endMonth: string | null;
+            /** @description Name of the credit that required the policy; null when it is not linked. A plain link: it can name a credit that does not exist. */
+            credit: string | null;
+            /**
+             * @description ended once the end month has passed.
+             * @enum {string}
+             */
+            status: "active" | "ended";
+            notes: string;
+            paymentCount: number;
+            totalPaidCents: number;
+            lastPaymentMonth: string | null;
+        };
+        InsurancePayment: {
+            id: number;
+            month: string;
+            amountCents: number;
             description: string;
             /** Format: date-time */
             createdAt: string;

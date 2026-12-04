@@ -78,6 +78,14 @@ while IFS=$'\t' read -r id name; do
   done < <(each "/investments/entities/$id/instruments" "$ITEMS")
 done < <(each /investments/entities "$ITEMS")
 
+# Insurance is newer than v0.3.0 and can be switched off, so it is read only when the server
+# runs it. Only the policies are saved, not the list, so a server without any compares the same.
+if fetch /info | jq -e '.modules | index("insurance")' >/dev/null; then
+  while IFS=$'\t' read -r id name; do
+    for sub in "" /payments; do save "/insurance/$id$sub" "insurance/$(slug "$name")${sub//\//-}"; done
+  done < <(each /insurance "$ITEMS")
+fi
+
 save /cashflow/categories cashflow/categories
 for month in $(each /cashflow/months '.[].month'); do
   for path in "/cashflow/months/$month" "/cashflow/months/$month/movements" "/cashflow/balance/$month" "/cashflow/budget/$month"; do

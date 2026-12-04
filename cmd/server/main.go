@@ -37,6 +37,10 @@ import (
 	goalsdetail "github.com/tiagorocha94/household-webapp/internal/goals/detail"
 	goalsservice "github.com/tiagorocha94/household-webapp/internal/goals/service"
 	goalsstore "github.com/tiagorocha94/household-webapp/internal/goals/store"
+	"github.com/tiagorocha94/household-webapp/internal/insurance"
+	insuranceapi "github.com/tiagorocha94/household-webapp/internal/insurance/api"
+	insuranceservice "github.com/tiagorocha94/household-webapp/internal/insurance/service"
+	insurancestore "github.com/tiagorocha94/household-webapp/internal/insurance/store"
 	"github.com/tiagorocha94/household-webapp/internal/investments"
 	investmentsapi "github.com/tiagorocha94/household-webapp/internal/investments/api"
 	investmentsdetail "github.com/tiagorocha94/household-webapp/internal/investments/detail"
@@ -134,6 +138,7 @@ func run(configPath string, dryRun bool) error {
 	investmentsHandler := investmentsapi.New(investmentsService)
 	savingsService := savingsservice.New(savingsstore.New(db))
 	savingsHandler := savingsapi.New(savingsService)
+	insuranceHandler := insuranceapi.New(insuranceservice.New(insurancestore.New(db)))
 
 	cashflowStore := cashflowstore.New(db)
 	cashflowService := cashflowservice.New(cashflowStore)
@@ -147,7 +152,7 @@ func run(configPath string, dryRun bool) error {
 	overviewHandler := overviewapi.New(overviewSources(moduleSet, goalsService, creditsService, investmentsService, savingsService, cashflowService))
 
 	addr := net.JoinHostPort(cfg.Server.Host, strconv.Itoa(cfg.Server.Port))
-	srv := server.New(logger, buildVersion(), addr, authService, authHandler, goalsHandler, creditsHandler, investmentsHandler, savingsHandler, cashflowHandler, overviewHandler,
+	srv := server.New(logger, buildVersion(), addr, authService, authHandler, goalsHandler, creditsHandler, investmentsHandler, savingsHandler, insuranceHandler, cashflowHandler, overviewHandler,
 		server.Options{Frontend: frontend(logger), Modules: moduleSet})
 
 	// The background jobs stop with the server, and before the database closes.
@@ -208,6 +213,9 @@ func newSeedRunner(logger *slog.Logger, enabled modules.Set) *seed.Runner {
 	}
 	if enabled.Has(modules.Savings) {
 		list = append(list, savings.SeedModule{})
+	}
+	if enabled.Has(modules.Insurance) {
+		list = append(list, insurance.SeedModule{})
 	}
 	if enabled.Has(modules.Cashflow) {
 		list = append(list, cashflow.SeedModule{})

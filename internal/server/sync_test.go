@@ -310,8 +310,9 @@ func TestDeviceTokenReadsGoalsButNotOtherData(t *testing.T) {
 }
 
 // TestDeviceTokenReadsSavingsInvestmentsAndCredits checks that a device reads
-// the accounts the phone lists and the credits due (ADR 022), with the owner of
-// each account in the answer, and still nothing of the cashflow movements.
+// the accounts the phone lists, the credits due (ADR 022) and the insurance
+// policies (ADR 024), with the owner of each account in the answer, and still
+// nothing of the cashflow movements.
 func TestDeviceTokenReadsSavingsInvestmentsAndCredits(t *testing.T) {
 	t.Parallel()
 
@@ -330,6 +331,11 @@ func TestDeviceTokenReadsSavingsInvestmentsAndCredits(t *testing.T) {
 	testutil.MustExec(t, db,
 		`INSERT INTO credit_payments (contract_id, month, type, principal_cents, interest_cents)
 		 VALUES (?, '2020-01', 'regular', 25000, 1000)`, creditID)
+	policyID := testutil.MustExec(t, db,
+		`INSERT INTO insurance_policies (name, kind, insurer, policy_number, start_month, credit_name)
+		 VALUES ('Car cover', 'car', 'Insurer', 'P-1', '2020-01', 'Car')`)
+	testutil.MustExec(t, db,
+		`INSERT INTO insurance_payments (policy_id, month, amount_cents) VALUES (?, '2020-01', 4500)`, policyID)
 
 	reads := []struct {
 		path string
@@ -341,6 +347,8 @@ func TestDeviceTokenReadsSavingsInvestmentsAndCredits(t *testing.T) {
 		{"/api/v1/credits", "expectedDay"},
 		{fmt.Sprintf("/api/v1/credits/%d/payments", creditID), "totalCents"},
 		{"/api/v1/credits/due", "expectedDay"},
+		{"/api/v1/insurance", "credit"},
+		{fmt.Sprintf("/api/v1/insurance/%d/payments", policyID), "amountCents"},
 	}
 	for _, r := range reads {
 		response := serveRequestWith(t, srv, http.MethodGet, r.path, nil, "", alice)

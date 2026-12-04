@@ -254,6 +254,12 @@ func TestOpenAPIMatchesResponses(t *testing.T) {
 		`INSERT INTO credit_payments (contract_id, month, type, principal_cents, interest_cents)
 		 VALUES (?, '2026-01', 'regular', 25000, 1000)`, contractID)
 
+	policyID := testutil.MustExec(t, db,
+		`INSERT INTO insurance_policies (name, kind, insurer, policy_number, start_month, credit_name)
+		 VALUES ('Car cover', 'car', 'Insurer', 'P-1', '2026-01', 'Car')`)
+	testutil.MustExec(t, db,
+		`INSERT INTO insurance_payments (policy_id, month, amount_cents, description) VALUES (?, '2026-01', 4500, 'January')`, policyID)
+
 	entityID := testutil.MustExec(t, db, "INSERT INTO investment_entities (name, kind) VALUES ('Broker', 'broker')")
 	instrumentID := testutil.MustExec(t, db,
 		`INSERT INTO investment_instruments (entity_id, name, type) VALUES (?, 'World ETF', 'etf')`, entityID)
@@ -302,6 +308,9 @@ func TestOpenAPIMatchesResponses(t *testing.T) {
 		"/credits/due":                    "/api/v1/credits/due",
 		"/credits/{id}":                   fmt.Sprintf("/api/v1/credits/%d", contractID),
 		"/credits/{id}/payments":          fmt.Sprintf("/api/v1/credits/%d/payments", contractID),
+		"/insurance":                      "/api/v1/insurance",
+		"/insurance/{id}":                 fmt.Sprintf("/api/v1/insurance/%d", policyID),
+		"/insurance/{id}/payments":        fmt.Sprintf("/api/v1/insurance/%d/payments", policyID),
 
 		"/savings/accounts":                           "/api/v1/savings/accounts",
 		"/savings/accounts/{id}":                      fmt.Sprintf("/api/v1/savings/accounts/%d", savingsID),

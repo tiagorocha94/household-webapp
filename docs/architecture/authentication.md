@@ -44,8 +44,9 @@ password management, and no TLS of its own. Known gaps are in the
 A phone uses a device token instead of the web session cookie
 ([ADR 011](../decisions/011-devices-write-cashflow-movements.md)). The token can
 write through [cashflow sync](../modules/cashflow/sync.md) and read the selected
-goals, budget, owner-balance, savings, investment and credit routes opened by
-[ADRs 012–022](../decisions/012-devices-read-goals.md). The exact routes are in
+goals, budget, owner-balance, savings, investment, credit and insurance routes
+opened by [ADRs 012–022](../decisions/012-devices-read-goals.md) and
+[ADR 024](../decisions/024-insurance-module.md). The exact routes are in
 [OpenAPI](openapi.yaml).
 
 `RequireSessionOrDevice` treats a bearer token as a device credential and any

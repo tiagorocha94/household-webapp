@@ -53,7 +53,9 @@ time, so parallel imports would only wait for each other and could fail with
    ([investments](../modules/investments/csv.md))
 5. `savings_accounts.csv`, `savings_movements.csv`, `savings_snapshots.csv`
    ([savings](../modules/savings/csv.md))
-6. `cashflow_budget_groups.csv`, `cashflow_categories.csv`, `cashflow_movements.csv`
+6. `insurance_policies.csv`, `insurance_payments.csv`
+   ([insurance](../modules/insurance/csv.md))
+7. `cashflow_budget_groups.csv`, `cashflow_categories.csv`, `cashflow_movements.csv`
    ([cashflow](../modules/cashflow/csv.md))
 
 Column formats live with each module.
@@ -120,7 +122,8 @@ commas, signs, overflow and stale headers are rejected.
 
 `demo/` is an invented household (two users, `alex` and `sam`, both with the password
 `demo`) with every module filled in: cashflow for four months (see below for how they follow the current month), a goals account with three
-goals, a car loan, two investments and two savings accounts. It is the data the tests
+goals, a car loan with its car insurance, a health insurance, two investments and two
+savings accounts. It is the data the tests
 and `make demo` start from, never anyone's real data. `make demo` copies it to
 `.demo/` (ignored by git) and serves it on port 8081 with its own database, because the
 server rewrites the files it exports. `TestDemoDataStartsAndIsRepeatable` checks that it
