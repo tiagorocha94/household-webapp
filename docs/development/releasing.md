@@ -26,10 +26,10 @@ named `chore/prepare-*`), and on demand from the Actions tab with an optional ol
 to upgrade from. It builds the previous release, runs it on that release's `demo/`
 household, then starts this code on the same database and files, and compares what
 `scripts/snapshot-api.sh` saves and the CSV files before and after. It fails when the
-new server does not start, an answer is not 200, or anything differs. A difference
+new server does not start, an answer is not 200, or anything differs. When the release asks people to change their seed files (a new CSV column, say), put those steps in `scripts/upgrade-seed-update.sh`: the check applies them to the previous release's files before starting the new server, as a person would, and the script is emptied after the release. A difference
 you meant (a field this release adds) shows in the log; judge it. It is not a
 required check. Locally, with both binaries built:
-`scripts/upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY`.
+`scripts/upgrade-check.sh OLD_BINARY OLD_DEMO_DIR NEW_BINARY [scripts/upgrade-seed-update.sh]`.
 
 ## Tagging
 
