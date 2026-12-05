@@ -28,7 +28,7 @@ exported back the same way; it is the order the groups are shown in.
 | icon      | [Lucide](https://lucide.dev) icon name in kebab-case, such as `shopping-basket` |
 | color     | Colour as `#RRGGBB`, such as `#65A30D`                             |
 | budget_group | Name of the group in `cashflow_budget_groups.csv`, or empty    |
-| role      | Empty, or where an expense category's money goes: `savings`, `investments`, `goals` or `credits` (`insurance` is planned, [ADR 024](../../decisions/024-insurance-module.md)) |
+| role      | Empty, or where an expense category's money goes: `savings`, `investments`, `goals`, `credits` or `insurance` ([ADR 024](../../decisions/024-insurance-module.md)) |
 
 All six columns are required (the file must have exactly this header; an older
 five-column file is rejected: add a `role` column). `budget_group` is empty

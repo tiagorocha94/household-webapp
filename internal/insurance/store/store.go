@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/tiagorocha94/household-webapp/internal/insurance"
+	"github.com/tiagorocha94/household-webapp/internal/money"
 )
 
 // summaryQuery selects every policy with the totals of its payments. The
@@ -103,4 +104,25 @@ func scanSummary(row rowScanner, summary *insurance.PolicySummary) error {
 		return fmt.Errorf("scan insurance policy summary: %w", err)
 	}
 	return nil
+}
+
+// PaymentsByMonth returns what the payments of every policy add up to in each
+// month, keyed by YYYY-MM.
+func (s *Store) PaymentsByMonth() (map[string]money.Cents, error) {
+	rows, err := s.db.Query(`SELECT month, SUM(amount_cents) FROM insurance_payments GROUP BY month`)
+	if err != nil {
+		return nil, fmt.Errorf("sum insurance payments by month: %w", err)
+	}
+	defer rows.Close()
+
+	totals := make(map[string]money.Cents)
+	for rows.Next() {
+		var month string
+		var total money.Cents
+		if err := rows.Scan(&month, &total); err != nil {
+			return nil, fmt.Errorf("scan insurance payment total: %w", err)
+		}
+		totals[month] = total
+	}
+	return totals, rows.Err()
 }

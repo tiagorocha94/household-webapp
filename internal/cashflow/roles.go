@@ -12,6 +12,8 @@ const (
 	RoleGoals = "goals"
 	// RoleCredits marks money paid on credits.
 	RoleCredits = "credits"
+	// RoleInsurance marks premiums paid on insurance policies.
+	RoleInsurance = "insurance"
 )
 
 // PutAsideRoles are the roles whose money counts as put aside: kept for the

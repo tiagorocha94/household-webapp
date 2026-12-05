@@ -55,15 +55,15 @@ contracts that had started.
   of the budget spent. Groups without a budget (a month without income) never
   count.
 - **Unassigned money**: for the current month and the two before, the expenses
-  of the categories with the role `savings`, `investments` or `goals` in
-  `cashflow_categories.csv` minus what was typed for that month: the deposits in
-  Savings, the contributions in Investments, or the deposits in Goals. A
-  positive difference is an entry (`unassigned_savings`,
-  `unassigned_investments` or `unassigned_goals`) with the month and the amount.
-  More typed than spent is not flagged. Without a category of a role, that role
-  is not checked. Planned, not built yet: the same rule for the role `insurance`
-  against the insurance payments (`unassigned_insurance`,
-  [ADR 024](../../decisions/024-insurance-module.md)).
+  of the categories with the role `savings`, `investments`, `goals` or
+  `insurance` in `cashflow_categories.csv` minus what was typed for that month:
+  the deposits in Savings, the contributions in Investments, the deposits in
+  Goals, or the payments on insurance policies
+  ([ADR 024](../../decisions/024-insurance-module.md)). A positive difference is
+  an entry (`unassigned_savings`, `unassigned_investments`, `unassigned_goals`
+  or `unassigned_insurance`) with the month and the amount. More typed than
+  spent is not flagged. Without a category of a role, or when the role's module
+  does not run, that role is not checked.
 - **Unassigned credits**: for the same months, expenses in the categories with
   the role `credits` and no credit payment of any contract recorded for the
   month is an `unassigned_credits` entry with the month and the cashflow

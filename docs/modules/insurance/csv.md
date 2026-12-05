@@ -41,6 +41,6 @@ Both files are applied in one transaction.
   negative or not an integer, or a payment outside the policy's months rejects
   the import with the row number.
 
-A file containing only a header clears its table. Once phones can record
-payments (not built yet), after a phone adds or changes a payment, `insurance_payments.csv` is rewritten from the database
-with the same "behind" handling as the other modules' files.
+A file containing only a header clears its table. After a phone adds or
+changes a payment, `insurance_payments.csv` is rewritten from the database with
+the same "behind" handling as the other modules' files.

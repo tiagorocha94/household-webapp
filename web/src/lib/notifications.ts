@@ -15,6 +15,7 @@ const DATA_KINDS = [
   'unassigned_investments',
   'unassigned_goals',
   'unassigned_credits',
+  'unassigned_insurance',
 ];
 
 /** The things to look at, grouped by what to do about them. Empty groups are left out. */
@@ -39,7 +40,12 @@ export function groupNotifications(
 const TOPICS: { label: MessageKey; kinds: string[] }[] = [
   {
     label: 'shell.review.topicUnassigned',
-    kinds: ['unassigned_savings', 'unassigned_investments', 'unassigned_goals'],
+    kinds: [
+      'unassigned_savings',
+      'unassigned_investments',
+      'unassigned_goals',
+      'unassigned_insurance',
+    ],
   },
   { label: 'shell.nav.credits', kinds: ['credit_unpaid', 'unassigned_credits'] },
   { label: 'shell.review.topicGoalsBudget', kinds: ['goals_shortfall', 'budget_over'] },

@@ -7,7 +7,7 @@ Gift,income,gift,#EC4899,,
 Gifts,expense,gift,#EC4899,Fun,
 Groceries,expense,shopping-basket,#65A30D,Essential,
 Health,expense,heart-pulse,#E11D48,Essential,
-Insurance,expense,shield-check,#64748B,Essential,
+Insurance,expense,shield-check,#64748B,Essential,insurance
 Interest,income,percent,#0D9488,,
 Investments,expense,trending-up,#0D9488,Investment,investments
 Leisure,expense,gamepad-2,#D946EF,Fun,

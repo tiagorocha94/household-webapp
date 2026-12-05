@@ -116,11 +116,14 @@ export const en = {
   'shell.attention.unassignedGoals': '{amount} put aside in {month} is not in a goal deposit.',
   'shell.attention.unassignedCredits':
     '{amount} paid on credits in {month} is not in a credit payment.',
+  'shell.attention.unassignedInsurance':
+    '{amount} paid on insurance in {month} is not in a policy payment.',
   'shell.attention.budgetOver': '{name} is at {pct} of its budget this month ({amount} over).',
   'shell.attention.openGoals': 'Open goals',
   'shell.attention.openCredits': 'Open credits',
   'shell.attention.openSavings': 'Open savings',
   'shell.attention.openInvestments': 'Open investments',
+  'shell.attention.openInsurance': 'Open insurance',
   'shell.attention.openCashflow': 'Open cashflow',
 
   // Overview figures and notes
@@ -286,11 +289,14 @@ export const pt: Record<keyof typeof en, string> = {
     '{amount} postos de parte em {month} não estão num depósito de objetivo.',
   'shell.attention.unassignedCredits':
     '{amount} pagos em créditos em {month} não estão num pagamento de crédito.',
+  'shell.attention.unassignedInsurance':
+    '{amount} pagos em seguros em {month} não estão num pagamento de apólice.',
   'shell.attention.budgetOver': '{name} está em {pct} do orçamento este mês ({amount} acima).',
   'shell.attention.openGoals': 'Abrir objetivos',
   'shell.attention.openCredits': 'Abrir créditos',
   'shell.attention.openSavings': 'Abrir poupança',
   'shell.attention.openInvestments': 'Abrir investimentos',
+  'shell.attention.openInsurance': 'Abrir seguros',
   'shell.attention.openCashflow': 'Abrir cashflow',
 
   'shell.overview.expenseSame': 'Igual ao mês passado até agora',

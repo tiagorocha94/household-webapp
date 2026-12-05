@@ -44,6 +44,10 @@ type fakeCashflow struct {
 	cash      []cashflow.CashBalance
 }
 
+type fakeInsurance struct {
+	paid map[string]money.Cents
+}
+
 func (f fakeCashflow) CashBalances([]string) ([]cashflow.CashBalance, error) { return f.cash, nil }
 
 func (f fakeGoals) ListAccounts() ([]goals.Account, error) { return f.accounts, nil }
@@ -53,6 +57,8 @@ func (f fakeGoals) ListGoalSummaries(id int64) ([]goals.GoalSummary, error) {
 }
 
 func (f fakeGoals) DepositsByMonth() (map[string]money.Cents, error) { return f.deposited, nil }
+
+func (f fakeInsurance) PaymentsByMonth() (map[string]money.Cents, error) { return f.paid, nil }
 
 func (f fakeGoals) GetProjection(id int64) ([]goals.ProjectionMonth, error) {
 	return f.projections[id], nil
@@ -92,7 +98,7 @@ func (f fakeCashflow) ListMonthMovements(m string) ([]cashflow.Movement, error) 
 
 // newService builds a Service whose clock is 9 November 2026.
 func newService(g fakeGoals, c fakeCredits, i fakeInvestments, cf fakeCashflow) *Service {
-	s := New(g, c, i, fakeSavings{}, cf)
+	s := New(g, c, i, fakeSavings{}, cf, nil)
 	s.now = func() time.Time { return time.Date(2026, time.November, 9, 12, 0, 0, 0, time.Local) }
 	return s
 }
@@ -323,8 +329,10 @@ func TestUnassignedMoneyIsWarnedAbout(t *testing.T) {
 				cashflow.RoleSavings:     {"2026-11": 15000, "2026-10": 20000, "2026-08": 99999},
 				cashflow.RoleInvestments: {"2026-11": 30000, "2026-10": 25000},
 				cashflow.RoleGoals:       {"2026-11": 40000},
+				cashflow.RoleInsurance:   {"2026-11": 6000, "2026-10": 3800},
 			},
-		})
+		},
+		fakeInsurance{paid: map[string]money.Cents{"2026-10": 3800}})
 	s.now = func() time.Time { return time.Date(2026, time.November, 9, 12, 0, 0, 0, time.Local) }
 
 	got, err := s.Get()
@@ -339,6 +347,8 @@ func TestUnassignedMoneyIsWarnedAbout(t *testing.T) {
 		{Kind: AttentionUnassignedInvestments, Month: "2026-10", AmountCents: 15000},
 		// Goals: November has 150.00 more than was deposited.
 		{Kind: AttentionUnassignedGoals, Month: "2026-11", AmountCents: 15000},
+		// Insurance: November's 60.00 has no payment. October matches.
+		{Kind: AttentionUnassignedInsurance, Month: "2026-11", AmountCents: 6000},
 	}
 	if !reflect.DeepEqual(got.Attention, want) {
 		t.Errorf("Attention = %+v, want %+v", got.Attention, want)
@@ -350,7 +360,7 @@ func TestMoreRecordedThanSpentIsNotWarnedAbout(t *testing.T) {
 
 	s := New(fakeGoals{}, fakeCredits{}, fakeInvestments{},
 		fakeSavings{deposited: map[string]money.Cents{"2026-11": 50000}},
-		fakeCashflow{byRole: map[string]map[string]money.Cents{cashflow.RoleSavings: {"2026-11": 10000}}})
+		fakeCashflow{byRole: map[string]map[string]money.Cents{cashflow.RoleSavings: {"2026-11": 10000}}}, nil)
 	s.now = func() time.Time { return time.Date(2026, time.November, 9, 12, 0, 0, 0, time.Local) }
 
 	got, err := s.Get()
@@ -382,7 +392,7 @@ func TestCreditWithoutPaymentAfterExpectedDayIsWarnedAbout(t *testing.T) {
 		payments: map[int64][]credits.Payment{
 			2: {{ID: 1, ContractID: 2, Month: "2026-11", Type: credits.PaymentRegular}},
 		},
-	}, fakeInvestments{}, fakeSavings{}, fakeCashflow{})
+	}, fakeInvestments{}, fakeSavings{}, fakeCashflow{}, nil)
 	s.now = func() time.Time { return time.Date(2026, time.November, 9, 12, 0, 0, 0, time.Local) }
 
 	got, err := s.Get()
@@ -411,7 +421,7 @@ func TestCreditsExpensesWithoutAPaymentAreWarnedAboutButAmountsAreNotCompared(t 
 		byRole: map[string]map[string]money.Cents{
 			cashflow.RoleCredits: {"2026-11": 75000, "2026-10": 75000},
 		},
-	})
+	}, nil)
 	s.now = func() time.Time { return time.Date(2026, time.November, 9, 12, 0, 0, 0, time.Local) }
 
 	got, err := s.Get()
@@ -492,7 +502,7 @@ func TestGetWithOnlyCashflowLeavesTheOtherModulesOut(t *testing.T) {
 		byRole: map[string]map[string]money.Cents{cashflow.RoleSavings: {"2026-11": 25000}},
 		cash:   []cashflow.CashBalance{{User: "alice", Month: "2026-11", BalanceCents: 7000}},
 	}
-	s := New(nil, nil, nil, nil, cf)
+	s := New(nil, nil, nil, nil, cf, nil)
 	s.now = func() time.Time { return time.Date(2026, time.November, 9, 12, 0, 0, 0, time.Local) }
 	got, err := s.Get()
 	if err != nil {
@@ -519,7 +529,7 @@ func TestGetWithoutCashflowStillShowsTheOtherModules(t *testing.T) {
 		accounts:  []goals.Account{{ID: 1, Name: "Joint"}},
 		summaries: map[int64][]goals.GoalSummary{1: {goalSummary(1, "Holiday", "2027-06", 100000, 40000, 40000, 12, 6)}},
 	}
-	s := New(g, nil, nil, nil, nil)
+	s := New(g, nil, nil, nil, nil, nil)
 	got, err := s.Get()
 	if err != nil {
 		t.Fatalf("Get: %v", err)

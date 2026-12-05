@@ -12,6 +12,7 @@ const items = [
   item('budget_over', 'Fun'),
   item('unassigned_investments', '', '2026-10'),
   item('unassigned_goals'),
+  item('unassigned_insurance'),
 ];
 
 describe('groupNotifications', () => {
@@ -23,6 +24,7 @@ describe('groupNotifications', () => {
       'Credits',
       'Investments',
       'Goals',
+      'Insurance',
     ]);
     expect(groups[1].lines.map((l) => l.line.topic)).toEqual(['Goals', 'Budget']);
   });
@@ -42,8 +44,8 @@ describe('groupNotifications', () => {
 
 describe('the review summary', () => {
   it('counts and breaks down the things to review', () => {
-    expect(reviewHeadline(items)).toBe('6 things to review');
-    expect(reviewBreakdown(items)).toBe('Unassigned money 3 · Credits 1 · Goals and budget 2');
+    expect(reviewHeadline(items)).toBe('7 things to review');
+    expect(reviewBreakdown(items)).toBe('Unassigned money 4 · Credits 1 · Goals and budget 2');
   });
 
   it('is singular for one and absent for none', () => {

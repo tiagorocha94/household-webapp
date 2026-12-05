@@ -50,6 +50,12 @@ const UNASSIGNED: Record<
     link: 'shell.attention.openCredits',
     path: '/credits',
   },
+  unassigned_insurance: {
+    topic: 'shell.nav.insurance',
+    text: 'shell.attention.unassignedInsurance',
+    link: 'shell.attention.openInsurance',
+    path: '/insurance',
+  },
 };
 
 /** The sentence and the link for one thing that needs attention. */

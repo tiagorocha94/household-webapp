@@ -393,20 +393,20 @@ func mirrorCategories(q database.Querier, rows [][]string, log *slog.Logger) err
 		"SELECT id, name FROM cashflow_categories", keep, nameScan)
 }
 
-// parseRole reads the role column: empty for none, or savings, investments or
-// goals. Only an expense category can have a role.
+// parseRole reads the role column: empty for none, or savings, investments,
+// goals, credits or insurance. Only an expense category can have a role.
 func parseRole(value, direction string) (string, error) {
 	role := strings.ToLower(strings.TrimSpace(value))
 	switch role {
 	case "":
 		return "", nil
-	case RoleSavings, RoleInvestments, RoleGoals, RoleCredits:
+	case RoleSavings, RoleInvestments, RoleGoals, RoleCredits, RoleInsurance:
 		if direction != DirectionExpense {
 			return "", errors.New("only an expense category can have a role")
 		}
 		return role, nil
 	}
-	return "", fmt.Errorf("invalid role %q: expected savings, investments, goals, credits or empty", value)
+	return "", fmt.Errorf("invalid role %q: expected savings, investments, goals, credits, insurance or empty", value)
 }
 
 // loadIDs returns the IDs of a table keyed by name; query selects (id, name).

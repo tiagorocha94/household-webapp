@@ -9,6 +9,7 @@ import (
 	"github.com/tiagorocha94/household-webapp/internal/apperr"
 	"github.com/tiagorocha94/household-webapp/internal/insurance"
 	"github.com/tiagorocha94/household-webapp/internal/insurance/store"
+	"github.com/tiagorocha94/household-webapp/internal/money"
 )
 
 // Service handles insurance policy reads.
@@ -61,4 +62,10 @@ func (s *Service) ListPayments(policyID int64) ([]insurance.Payment, error) {
 		return nil, fmt.Errorf("get insurance policy %d: %w", policyID, apperr.ErrNotFound)
 	}
 	return s.store.ListPaymentsByPolicyID(policyID)
+}
+
+// PaymentsByMonth returns what the payments of every policy add up to in each
+// month, keyed by YYYY-MM.
+func (s *Service) PaymentsByMonth() (map[string]money.Cents, error) {
+	return s.store.PaymentsByMonth()
 }

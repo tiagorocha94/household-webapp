@@ -471,6 +471,7 @@ components:
         investments: { $ref: "#/components/schemas/SyncInvestmentsDetail" }
         credit: { $ref: "#/components/schemas/SyncCreditDetail" }
         goals: { $ref: "#/components/schemas/SyncGoalsDetail" }
+        insurance: { $ref: "#/components/schemas/SyncInsuranceDetail" }
     SyncGoalsDetail:
       type: object
       required: [accountId]
@@ -514,6 +515,16 @@ components:
         principalCents: { type: integer, minimum: 0 }
         interestCents: { type: integer, minimum: 0 }
         extraordinary: { type: boolean, default: false }
+    SyncInsuranceDetail:
+      type: object
+      required: [policyId]
+      description: >
+        A payment on an insurance policy, for a category with the insurance role
+        (ADR 024). Policies have no owner, so anyone can pay one. The payment
+        takes the movement's whole amount and its month, which must be within
+        the policy's start and end months.
+      properties:
+        policyId: { type: integer }
     SyncSavingsDetail:
       type: object
       required: [accountId]
@@ -782,7 +793,7 @@ components:
       type: object
       required: [kind, name, month, amountCents, pct]
       properties:
-        kind: { type: string, enum: [goals_shortfall, budget_over, unassigned_savings, unassigned_investments, unassigned_goals, unassigned_credits, credit_unpaid] }
+        kind: { type: string, enum: [goals_shortfall, budget_over, unassigned_savings, unassigned_investments, unassigned_goals, unassigned_credits, unassigned_insurance, credit_unpaid] }
         name: { type: string, description: "The goal account, the budget group or the credit. Empty for the unassigned_ kinds." }
         month: { type: string, description: "For goals_shortfall, the first future month whose planned allocations exceed the money available (YYYY-MM). Empty for budget_over. For unassigned_savings and unassigned_investments, the month whose cashflow expenses in savings or investment categories are more than the deposits or contributions typed. For credit_unpaid, the current month (YYYY-MM)." }
         amountCents: { type: integer, description: "The shortfall, how much the group is over its budget, or the money put aside in cashflow that no deposit or contribution accounts for." }
@@ -911,7 +922,7 @@ components:
         direction: { type: string, enum: [income, expense] }
         icon: { type: string, description: "Lucide icon name in kebab-case, such as shopping-basket." }
         color: { type: string, description: "Colour as #RRGGBB." }
-        role: { type: string, enum: ["", savings, investments, goals, credits], description: "Where an expense category's money goes; empty for none. Its movements stay expenses." }
+        role: { type: string, enum: ["", savings, investments, goals, credits, insurance], description: "Where an expense category's money goes; empty for none. Its movements stay expenses." }
     CashflowMonth:
       type: object
       required: [month, incomeCents, expenseCents, netCents, savingsRatePct, movementCount]
@@ -975,7 +986,7 @@ components:
         direction: { type: string, enum: [income, expense] }
         totalCents: { type: integer }
         movementCount: { type: integer }
-        role: { type: string, enum: ["", savings, investments, goals, credits], description: "The role of the category; empty for none." }
+        role: { type: string, enum: ["", savings, investments, goals, credits, insurance], description: "The role of the category; empty for none." }
     CashflowUserTotal:
       type: object
       required: [username, incomeCents, expenseCents, netCents, spentCents, putAsideCents, cashCents]

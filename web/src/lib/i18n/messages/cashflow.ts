@@ -24,6 +24,7 @@ export const en = {
   'cashflow.role.investments': 'Invested',
   'cashflow.role.goals': 'Goals',
   'cashflow.role.credits': 'Credits',
+  'cashflow.role.insurance': 'Insurance',
 
   // Month tabs
   'cashflow.tabsLabel': 'This month',
@@ -127,6 +128,7 @@ export const pt: Record<keyof typeof en, string> = {
   'cashflow.role.investments': 'Investido',
   'cashflow.role.goals': 'Objetivos',
   'cashflow.role.credits': 'Créditos',
+  'cashflow.role.insurance': 'Seguros',
 
   'cashflow.tabsLabel': 'Este mês',
   'cashflow.tab.summary': 'Resumo',

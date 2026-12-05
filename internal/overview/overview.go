@@ -1,6 +1,6 @@
 // Package overview composes the figures of the Home page from the other
 // modules. It owns no tables and stores nothing: every figure is read from the
-// goals, credits, investments, savings and cashflow services on each request.
+// goals, credits, investments, savings, insurance and cashflow services on each request.
 // It is the one place that knows all of them, like the phone app, and each
 // module is optional: a module that does not run is passed as nil, and its
 // figures, rows and warnings are left out.
@@ -55,6 +55,9 @@ const (
 	// cashflow instalment often includes insurance and fees that a payment does
 	// not.
 	AttentionUnassignedCredits = "unassigned_credits"
+	// AttentionUnassignedInsurance means a month's expenses in insurance
+	// categories are more than the payments recorded on insurance policies.
+	AttentionUnassignedInsurance = "unassigned_insurance"
 )
 
 // Goals is what the overview reads from the goals module.
@@ -84,6 +87,12 @@ type Savings interface {
 	ListAccounts() ([]savings.AccountSummary, error)
 	// DepositsByMonth returns the deposits of every account by month.
 	DepositsByMonth() (map[string]money.Cents, error)
+}
+
+// Insurance is what the overview reads from the insurance module.
+type Insurance interface {
+	// PaymentsByMonth returns the payments of every policy by month.
+	PaymentsByMonth() (map[string]money.Cents, error)
 }
 
 // Cashflow is what the overview reads from the cashflow module.
@@ -272,14 +281,15 @@ type Service struct {
 	investments Investments
 	savings     Savings
 	cashflow    Cashflow
+	insurance   Insurance
 	now         func() time.Time
 }
 
 // New creates a Service reading from the given module services. A module that
 // does not run is passed as an untyped nil, never as a nil pointer in the
 // interface.
-func New(g Goals, c Credits, i Investments, sv Savings, cf Cashflow) *Service {
-	return &Service{goals: g, credits: c, investments: i, savings: sv, cashflow: cf, now: time.Now}
+func New(g Goals, c Credits, i Investments, sv Savings, cf Cashflow, ins Insurance) *Service {
+	return &Service{goals: g, credits: c, investments: i, savings: sv, cashflow: cf, insurance: ins, now: time.Now}
 }
 
 // Get builds the overview as of now, in the local time zone.
@@ -337,7 +347,7 @@ func (s *Service) creditPaymentsByMonth() (map[string]money.Cents, error) {
 }
 
 // addUnassigned warns about the money that cashflow shows as put into savings,
-// investments or goals but that no deposit or contribution accounts for, and
+// investments or goals, or paid on insurance, but that no deposit or contribution accounts for, and
 // about months with credits expenses and no credit payment. A role nobody gave
 // to a category has no expenses, so it is never warned about. A month where the
 // typed amounts are equal or higher is fine.
@@ -364,6 +374,9 @@ func (s *Service) addUnassigned(out *Overview) error {
 	}
 	if s.credits != nil {
 		checks = append(checks, check{AttentionUnassignedCredits, cashflow.RoleCredits, s.creditPaymentsByMonth, true})
+	}
+	if s.insurance != nil {
+		checks = append(checks, check{AttentionUnassignedInsurance, cashflow.RoleInsurance, s.insurance.PaymentsByMonth, false})
 	}
 	for _, c := range checks {
 		expenses, err := s.cashflow.ExpensesByRole(c.role)

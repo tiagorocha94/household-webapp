@@ -273,6 +273,7 @@ describe('roleLabel', () => {
     expect(roleLabel('investments')).toBe('Invested');
     expect(roleLabel('goals')).toBe('Goals');
     expect(roleLabel('credits')).toBe('Credits');
+    expect(roleLabel('insurance')).toBe('Insurance');
     expect(roleLabel('')).toBe('');
   });
 });
