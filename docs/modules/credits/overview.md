@@ -56,7 +56,6 @@ immediately. Payments are actual transactions and are never generated.
 
 ## Real cost
 
-Planned, not built yet ([ADR 024](../../decisions/024-insurance-module.md)).
 A credit can be required to have insurance policies, such as a life and a home
 policy for a mortgage. Each such policy names the credit in the
 [insurance module](../insurance/overview.md). The real cost of a credit is
@@ -65,10 +64,13 @@ policy for a mortgage. Each such policy names the credit in the
 real cost = principal paid + interest paid + insurance paid on its linked policies
 ```
 
-where every payment of a linked policy counts, whatever its month. The page
-that shows the credit puts it together from the credits and insurance reads;
-this module does not read the insurance tables. Without the insurance module
-the credit shows its total paid as before.
+where every payment of a linked policy counts, whatever its month
+([ADR 024](../../decisions/024-insurance-module.md)). The credit's web page puts
+it together from the credits and insurance reads, in a **Linked insurance**
+section: what was paid on the credit, the insurance paid, the real cost and the
+linked policies. This module does not read the insurance tables. Without the
+insurance module the section is left out and the credit shows its total paid
+as before.
 
 ## Access
 

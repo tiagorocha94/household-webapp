@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale } from './i18n/index.svelte';
 import type { InsurancePolicy } from '../api/client';
-import { groupPolicies, policyKindLabel, totals } from './insurance';
+import {
+  creditIdByName,
+  groupPolicies,
+  policiesOfCredit,
+  policyKindLabel,
+  realCost,
+  totals,
+} from './insurance';
 
 function policy(over: Partial<InsurancePolicy>): InsurancePolicy {
   return {
@@ -58,5 +65,50 @@ describe('policyKindLabel', () => {
     expect(policyKindLabel('life')).toBe('Vida');
     expect(policyKindLabel('home')).toBe('Habitação');
     expect(policyKindLabel('car')).toBe('Automóvel');
+  });
+});
+
+describe('policiesOfCredit', () => {
+  it('keeps the policies naming the credit, active ones first', () => {
+    const linked = policiesOfCredit(
+      [
+        policy({ id: 1, name: 'Mortgage life', credit: 'Mortgage' }),
+        policy({ id: 2, name: 'Car cover', credit: 'Car loan' }),
+        policy({ id: 3, name: 'Health' }),
+        policy({ id: 4, name: 'Earlier home', credit: 'Mortgage', status: 'ended' }),
+        policy({ id: 5, name: 'Home', credit: 'Mortgage' }),
+      ],
+      'Mortgage',
+    );
+    expect(linked.map((p) => p.id)).toEqual([5, 1, 4]);
+  });
+});
+
+describe('realCost', () => {
+  it('adds every linked premium to what was paid on the credit', () => {
+    expect(realCost(100000, [{ totalPaidCents: 3800 }, { totalPaidCents: 1200 }])).toEqual({
+      insuranceCents: 5000,
+      totalCents: 105000,
+    });
+  });
+
+  it('is what was paid on the credit without policies', () => {
+    expect(realCost(100000, [])).toEqual({ insuranceCents: 0, totalCents: 100000 });
+  });
+});
+
+describe('creditIdByName', () => {
+  const credits = [
+    { id: 4, name: 'Mortgage' },
+    { id: 7, name: 'Car loan' },
+  ];
+
+  it('finds the credit by its exact name', () => {
+    expect(creditIdByName(credits, 'Car loan')).toBe(7);
+  });
+
+  it('is null for an unknown name or unknown credits', () => {
+    expect(creditIdByName(credits, 'car loan')).toBeNull();
+    expect(creditIdByName(null, 'Mortgage')).toBeNull();
   });
 });

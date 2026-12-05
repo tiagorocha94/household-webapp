@@ -6,7 +6,9 @@
   import Stat from '../../components/Stat.svelte';
   import Stats from '../../components/Stats.svelte';
   import { t } from '../../lib/i18n/index.svelte';
-  import { policyKindLabel } from '../../lib/insurance';
+  import { creditIdByName, policyKindLabel } from '../../lib/insurance';
+  import { isEnabled, readIfRunning } from '../../lib/modules';
+  import { serverModules } from '../../lib/modules.svelte';
   import { formatCents } from '../../lib/money';
   import { formatMonth } from '../../lib/month';
   import { Resource } from '../../lib/resource.svelte';
@@ -17,6 +19,10 @@
 
   const detail = new Resource(() => api.insurancePolicy(id));
   const payments = new Resource(() => api.insurancePayments(id));
+  // To link the credit by its name; the name stays plain text without the credits module.
+  const credits = new Resource(() =>
+    readIfRunning(isEnabled(serverModules.enabled, 'credits'), () => api.credits()),
+  );
 
   const pageSize = 24;
   let shown = $state(pageSize);
@@ -59,7 +65,15 @@
             end: formatMonth(p.endMonth),
           })
         : t('insurance.started', { start: formatMonth(p.startMonth) })}
-      {#if p.credit}{t('insurance.requiredBy', { credit: p.credit })}{/if}
+      {#if p.credit}
+        {@const creditId = creditIdByName(credits.data ?? null, p.credit)}
+        {#if creditId === null}
+          {t('insurance.requiredBy', { credit: p.credit })}
+        {:else}
+          {t('insurance.requiredByLink')}
+          <a href={href(`/credits/${creditId}`)}>{p.credit}</a>.
+        {/if}
+      {/if}
     </p>
     {#if p.notes}<p>{p.notes}</p>{/if}
   {/snippet}

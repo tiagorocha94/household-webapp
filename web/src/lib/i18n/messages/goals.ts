@@ -159,6 +159,12 @@ export const en = {
   'goals.credits.principal': 'Principal',
   'goals.credits.total': 'Total',
   'goals.credits.showMore': 'Show more ({count} left)',
+  'goals.credits.insurance': 'Linked insurance',
+  'goals.credits.insurancePaid': 'Insurance paid',
+  'goals.credits.realCost': 'Real cost',
+  'goals.credits.realCostNote': 'paid on the credit plus its insurance',
+  'goals.credits.noInsurance':
+    'No insurance policy names this credit. Set its name in the credit column of insurance_policies.csv.',
 } as const;
 
 export const pt: Record<keyof typeof en, string> = {
@@ -313,4 +319,10 @@ export const pt: Record<keyof typeof en, string> = {
   'goals.credits.principal': 'Capital',
   'goals.credits.total': 'Total',
   'goals.credits.showMore': 'Mostrar mais (faltam {count})',
+  'goals.credits.insurance': 'Seguros associados',
+  'goals.credits.insurancePaid': 'Seguros pagos',
+  'goals.credits.realCost': 'Custo real',
+  'goals.credits.realCostNote': 'pago no crédito mais os seus seguros',
+  'goals.credits.noInsurance':
+    'Nenhuma apólice indica este crédito. Indique o nome dele na coluna credit de insurance_policies.csv.',
 };

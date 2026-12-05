@@ -7,6 +7,7 @@ User-facing changes only. Describes what users can see and do in the application
 ### Insurance
 - A new module, `insurance`, keeps the household's insurance policies and the premiums paid on them, in `insurance_policies.csv` and `insurance_payments.csv` (see [Insurance CSV files](docs/modules/insurance/csv.md)). A policy is life, home, car, health or other, and can name the credit that required it in its `credit` column. The policies and their payments can be read through the API, also from a phone. Like every module it runs unless `modules` in `config.yaml` leaves it out; without the two files it is simply empty.
 - **Insurance** in the menu lists the policies, active ones first, with what was paid and the credit each one is linked to; each policy has its own page with its payments.
+- A credit's page shows its **Linked insurance**: the policies that name it, the insurance paid on them and the credit's real cost (what was paid on the credit plus that insurance). A policy's page links to its credit.
 
 ## [v0.3.0] - 2026-12-03
 
