@@ -1,8 +1,9 @@
 # Insurance
 
-Built in steps ([ADR 024](../../decisions/024-insurance-module.md)). Policies,
-payments, the CSV files, the read API, the web pages and the real cost on the
-credit page are there. Payments from the phone are not built yet.
+Built in steps ([ADR 024](../../decisions/024-insurance-module.md)). The
+server part is complete: policies, payments, the CSV files, the read API, the
+web pages, the real cost on the credit page, payments from the phone and the
+Home warning. The phone app does not send them yet.
 
 ## Overview
 
@@ -64,8 +65,10 @@ interest paid plus every payment of its linked policies, whatever the month.
 policy it paid as its detail, and its whole amount becomes a payment on that
 policy in the movement's month ([cashflow sync](../cashflow/sync.md),
 [ADR 021](../../decisions/021-details-of-money-moved.md)). One movement pays
-one policy. The payment row keeps the movement's `sync_id`. A movement without
-the detail is counted by Home as unassigned insurance.
+one policy, and the month must be within the policy's months. The payment row
+keeps the movement's `sync_id`, and it follows the movement's later changes of
+month and amount. A movement without the detail is counted by Home as
+unassigned insurance (`unassigned_insurance`).
 
 ## Access
 

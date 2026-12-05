@@ -3,7 +3,7 @@
 Defined in `internal/database/migrations/sql/0005_create_cashflow_module.sql`,
 `0006_cashflow_budget_groups.sql` and `0013_cashflow_category_role.sql` (which
 replaced the savings and investments flags added by `0009` and `0010`) and
-`0014_cashflow_role_credits.sql`; the
+`0014_cashflow_role_credits.sql` and `0025_cashflow_role_insurance.sql`; the
 column lists live there. Shared conventions:
 [database.md](../../architecture/database.md).
 
@@ -60,6 +60,6 @@ cashflow_categories
   └─ cashflow_movements (ON DELETE CASCADE)
 ```
 
-`role` is empty or `savings`, `investments`, `goals` or `credits`: where an expense category's money goes (ADR 014). Home compares each role with what was typed in that module.
+`role` is empty or `savings`, `investments`, `goals`, `credits` or `insurance`: where an expense category's money goes (ADR 014). Home compares each role with what was typed in that module.
 
 Removing a category from `cashflow_categories.csv` removes its movements.

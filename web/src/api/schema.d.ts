@@ -1631,6 +1631,7 @@ export interface components {
             investments?: components["schemas"]["SyncInvestmentsDetail"];
             credit?: components["schemas"]["SyncCreditDetail"];
             goals?: components["schemas"]["SyncGoalsDetail"];
+            insurance?: components["schemas"]["SyncInsuranceDetail"];
         };
         /** @description A deposit into a goal account, for a category with the goals role. The account must be the person's own or have no owner. The deposit takes the movement's amount and its month; it names no goal, because allocations to goals follow the schedule. */
         SyncGoalsDetail: {
@@ -1653,6 +1654,10 @@ export interface components {
             interestCents: number;
             /** @default false */
             extraordinary: boolean;
+        };
+        /** @description A payment on an insurance policy, for a category with the insurance role (ADR 024). Policies have no owner, so anyone can pay one. The payment takes the movement's whole amount and its month, which must be within the policy's start and end months. */
+        SyncInsuranceDetail: {
+            policyId: number;
         };
         /** @description A deposit into a savings account, for a category with the savings role. The account must be the person's own or have no owner. The deposit takes the movement's amount and its month. */
         SyncSavingsDetail: {
@@ -1948,7 +1953,7 @@ export interface components {
         };
         OverviewAttention: {
             /** @enum {string} */
-            kind: "goals_shortfall" | "budget_over" | "unassigned_savings" | "unassigned_investments" | "unassigned_goals" | "unassigned_credits" | "credit_unpaid";
+            kind: "goals_shortfall" | "budget_over" | "unassigned_savings" | "unassigned_investments" | "unassigned_goals" | "unassigned_credits" | "unassigned_insurance" | "credit_unpaid";
             /** @description The goal account, the budget group or the credit. Empty for the unassigned_ kinds. */
             name: string;
             /** @description For goals_shortfall, the first future month whose planned allocations exceed the money available (YYYY-MM). Empty for budget_over. For unassigned_savings and unassigned_investments, the month whose cashflow expenses in savings or investment categories are more than the deposits or contributions typed. For credit_unpaid, the current month (YYYY-MM). */
@@ -2092,7 +2097,7 @@ export interface components {
              * @description Where an expense category's money goes; empty for none. Its movements stay expenses.
              * @enum {string}
              */
-            role: "" | "savings" | "investments" | "goals" | "credits";
+            role: "" | "savings" | "investments" | "goals" | "credits" | "insurance";
         };
         CashflowMonth: {
             month: string;
@@ -2164,7 +2169,7 @@ export interface components {
              * @description The role of the category; empty for none.
              * @enum {string}
              */
-            role: "" | "savings" | "investments" | "goals" | "credits";
+            role: "" | "savings" | "investments" | "goals" | "credits" | "insurance";
         };
         CashflowUserTotal: {
             username: string;

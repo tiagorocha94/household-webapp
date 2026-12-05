@@ -61,6 +61,7 @@ func newTestServerOptions(t *testing.T, authOptions authapi.Options, options Opt
 	investmentsService := investmentsservice.New(investmentsstore.New(db))
 	savingsService := savingsservice.New(savingsstore.New(db))
 	cashflowService := cashflowservice.New(cashflowstore.New(db))
+	insuranceService := insuranceservice.New(insurancestore.New(db))
 	srv := New(
 		testutil.Logger(),
 		testVersion,
@@ -71,10 +72,11 @@ func newTestServerOptions(t *testing.T, authOptions authapi.Options, options Opt
 		creditsapi.New(creditsService),
 		investmentsapi.New(investmentsService),
 		savingsapi.New(savingsService),
-		insuranceapi.New(insuranceservice.New(insurancestore.New(db))),
+		insuranceapi.New(insuranceService),
 		cashflowapi.New(cashflowService),
 		overviewapi.New(
-			overview.New(goalsService, creditsService, investmentsService, savingsService, cashflowService),
+			overview.New(goalsService, creditsService, investmentsService, savingsService, cashflowService,
+				insuranceService),
 			overview.NewHistory(goalsService, creditsService, investmentsService, savingsService, cashflowService),
 		),
 		options,

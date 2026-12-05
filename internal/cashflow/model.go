@@ -44,7 +44,7 @@ type Category struct {
 	// Color is a #RRGGBB colour the category is drawn in.
 	Color string
 	// Role is empty, or where an expense category's money goes: RoleSavings,
-	// RoleInvestments, RoleGoals or RoleCredits. Its movements stay expenses.
+	// RoleInvestments, RoleGoals, RoleCredits or RoleInsurance. Its movements stay expenses.
 	Role      string
 	CreatedAt time.Time
 	UpdatedAt time.Time

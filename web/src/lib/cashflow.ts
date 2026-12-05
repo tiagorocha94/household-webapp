@@ -33,6 +33,7 @@ export function roleLabel(role: string): string {
     case 'investments':
     case 'goals':
     case 'credits':
+    case 'insurance':
       return t(`cashflow.role.${role}`);
     default:
       return '';

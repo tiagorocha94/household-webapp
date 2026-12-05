@@ -69,6 +69,21 @@ describe('describeAttention for credits expenses without a payment', () => {
   });
 });
 
+describe('describeAttention for insurance expenses without a payment', () => {
+  it('says money was paid on insurance and links to insurance', () => {
+    const line = describeAttention(
+      { kind: 'unassigned_insurance', name: '', month: '2026-11', amountCents: 3800, pct: 0 },
+      '2026-11',
+    );
+    expect(line.topic).toBe('Insurance');
+    expect(plain(line.text)).toBe(
+      '38,00 € paid on insurance in Nov 2026 is not in a policy payment.',
+    );
+    expect(line.path).toBe('/insurance');
+    expect(line.linkLabel).toBe('Open insurance');
+  });
+});
+
 describe('describeAttention for an unpaid credit', () => {
   it('names the credit and the month and links to credits', () => {
     const line = describeAttention(

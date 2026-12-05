@@ -78,8 +78,8 @@ in the authentication guide.
   `goals` role and the account must be the person's own or have no owner.
   A later change of the movement without a `detail` moves the deposit to its
   month and amount. `goal_account_movements.csv` is rewritten after the batch.
-  Insurance (planned, not built yet, [ADR 024](../../decisions/024-insurance-module.md)):
-  `"detail": {"insurance": {"policyId": 3}}` will add a payment of the
+  Insurance ([ADR 024](../../decisions/024-insurance-module.md)):
+  `"detail": {"insurance": {"policyId": 3}}` adds a payment of the
   movement's amount, in the movement's month, on that policy. The category
   must have the `insurance` role; policies have no owner, so anyone can pay one;
   the month must be within the policy's months. A later change of the movement

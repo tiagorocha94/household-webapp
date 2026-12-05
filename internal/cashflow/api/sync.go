@@ -41,6 +41,11 @@ type apiSyncDetail struct {
 	Investments *apiSyncInvestments `json:"investments"`
 	Credit      *apiSyncCredit      `json:"credit"`
 	Goals       *apiSyncGoals       `json:"goals"`
+	Insurance   *apiSyncInsurance   `json:"insurance"`
+}
+
+type apiSyncInsurance struct {
+	PolicyID int64 `json:"policyId"`
 }
 
 type apiSyncGoals struct {
@@ -107,6 +112,9 @@ func (d *apiSyncDetail) toDetail() *details.Detail {
 	}
 	if d.Goals != nil {
 		out.Goals = &details.Goals{AccountID: d.Goals.AccountID}
+	}
+	if d.Insurance != nil {
+		out.Insurance = &details.Insurance{PolicyID: d.Insurance.PolicyID}
 	}
 	return out
 }

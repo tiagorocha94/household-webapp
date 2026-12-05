@@ -2,9 +2,9 @@
 
 The server is made of six feature modules, and each one can run on its own:
 [cashflow](cashflow/), [goals](goals/), [savings](savings/), [credits](credits/),
-[investments](investments/) and [insurance](insurance/). Insurance is being built in
-steps ([ADR 024](../decisions/024-insurance-module.md)): its policies, payments, read
-API, web pages and the credit's real cost are there; movement details are not yet. The
+[investments](investments/) and [insurance](insurance/). Insurance was built in
+steps ([ADR 024](../decisions/024-insurance-module.md)); the server part is complete
+and the phone app does not send insurance details yet. The
 authentication, the Home overview and the shell of the web app are always there.
 
 ## Choosing the modules

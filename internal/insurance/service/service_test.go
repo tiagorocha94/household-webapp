@@ -2,12 +2,14 @@ package service_test
 
 import (
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/tiagorocha94/household-webapp/internal/apperr"
 	"github.com/tiagorocha94/household-webapp/internal/insurance"
 	"github.com/tiagorocha94/household-webapp/internal/insurance/service"
 	"github.com/tiagorocha94/household-webapp/internal/insurance/store"
+	"github.com/tiagorocha94/household-webapp/internal/money"
 	"github.com/tiagorocha94/household-webapp/internal/testutil"
 )
 
@@ -76,5 +78,29 @@ func TestMissingPolicyIsNotFound(t *testing.T) {
 	}
 	if _, err := svc.ListPayments(99); !errors.Is(err, apperr.ErrNotFound) {
 		t.Errorf("ListPayments(missing) error = %v, want not found", err)
+	}
+}
+
+func TestPaymentsByMonthAddsEveryPolicy(t *testing.T) {
+	t.Parallel()
+
+	db := testutil.NewDB(t)
+	life := testutil.MustExec(t, db,
+		`INSERT INTO insurance_policies (name, kind, insurer, policy_number, start_month)
+		 VALUES ('Mortgage life', 'life', 'Insurer', 'L-1', '2026-01')`)
+	car := testutil.MustExec(t, db,
+		`INSERT INTO insurance_policies (name, kind, insurer, policy_number, start_month)
+		 VALUES ('Car cover', 'car', 'Insurer', 'C-1', '2026-01')`)
+	testutil.MustExec(t, db, `INSERT INTO insurance_payments (policy_id, month, amount_cents) VALUES (?, '2026-01', 2500)`, life)
+	testutil.MustExec(t, db, `INSERT INTO insurance_payments (policy_id, month, amount_cents) VALUES (?, '2026-01', 3800)`, car)
+	testutil.MustExec(t, db, `INSERT INTO insurance_payments (policy_id, month, amount_cents) VALUES (?, '2026-02', 2500)`, life)
+
+	got, err := service.New(store.New(db)).PaymentsByMonth()
+	if err != nil {
+		t.Fatalf("PaymentsByMonth() error = %v", err)
+	}
+	want := map[string]money.Cents{"2026-01": 6300, "2026-02": 2500}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("PaymentsByMonth() = %v, want %v", got, want)
 	}
 }

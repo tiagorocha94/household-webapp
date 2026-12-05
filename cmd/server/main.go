@@ -39,6 +39,7 @@ import (
 	goalsstore "github.com/tiagorocha94/household-webapp/internal/goals/store"
 	"github.com/tiagorocha94/household-webapp/internal/insurance"
 	insuranceapi "github.com/tiagorocha94/household-webapp/internal/insurance/api"
+	insurancedetail "github.com/tiagorocha94/household-webapp/internal/insurance/detail"
 	insuranceservice "github.com/tiagorocha94/household-webapp/internal/insurance/service"
 	insurancestore "github.com/tiagorocha94/household-webapp/internal/insurance/store"
 	"github.com/tiagorocha94/household-webapp/internal/investments"
@@ -138,7 +139,8 @@ func run(configPath string, dryRun bool) error {
 	investmentsHandler := investmentsapi.New(investmentsService)
 	savingsService := savingsservice.New(savingsstore.New(db))
 	savingsHandler := savingsapi.New(savingsService)
-	insuranceHandler := insuranceapi.New(insuranceservice.New(insurancestore.New(db)))
+	insuranceService := insuranceservice.New(insurancestore.New(db))
+	insuranceHandler := insuranceapi.New(insuranceService)
 
 	cashflowStore := cashflowstore.New(db)
 	cashflowService := cashflowservice.New(cashflowStore)
@@ -149,7 +151,8 @@ func run(configPath string, dryRun bool) error {
 	detailRegistry, detailMirrors := detailModules(db, cfg.Seed.Dir, moduleSet)
 	cashflowService.EnableDetails(detailRegistry, detailMirrors...)
 	cashflowHandler := cashflowapi.New(cashflowService)
-	overviewHandler := overviewapi.New(overviewSources(moduleSet, goalsService, creditsService, investmentsService, savingsService, cashflowService))
+	overviewHandler := overviewapi.New(overviewSources(moduleSet, goalsService, creditsService, investmentsService, savingsService,
+		cashflowService, insuranceService))
 
 	addr := net.JoinHostPort(cfg.Server.Host, strconv.Itoa(cfg.Server.Port))
 	srv := server.New(logger, buildVersion(), addr, authService, authHandler, goalsHandler, creditsHandler, investmentsHandler, savingsHandler, insuranceHandler, cashflowHandler, overviewHandler,
@@ -245,13 +248,18 @@ func detailModules(db *sql.DB, seedDir string, enabled modules.Set) (*details.Re
 		appliers = append(appliers, creditsdetail.Applier{})
 		mirrors = append(mirrors, csvstate.NewMirror(db, seedDir, credits.SeedModule{}))
 	}
+	if enabled.Has(modules.Insurance) {
+		appliers = append(appliers, insurancedetail.Applier{})
+		mirrors = append(mirrors, csvstate.NewMirror(db, seedDir, insurance.SeedModule{}))
+	}
 	return details.NewRegistry(appliers...), mirrors
 }
 
 // overviewSources gives the overview and the net worth history the modules that
 // run; the others are passed as untyped nils, which they read as absent.
 func overviewSources(enabled modules.Set, g *goalsservice.Service, c *creditsservice.Service, i *investmentsservice.Service,
-	sv *savingsservice.Service, cf *cashflowservice.Service) (*overview.Service, *overview.History) {
+	sv *savingsservice.Service, cf *cashflowservice.Service, ins *insuranceservice.Service,
+) (*overview.Service, *overview.History) {
 	var (
 		og  overview.Goals
 		hg  overview.HistoryGoals
@@ -263,6 +271,7 @@ func overviewSources(enabled modules.Set, g *goalsservice.Service, c *creditsser
 		hs  overview.HistorySavings
 		ocf overview.Cashflow
 		hf  overview.HistoryCashflow
+		oin overview.Insurance
 	)
 	if enabled.Has(modules.Goals) {
 		og, hg = g, g
@@ -279,7 +288,10 @@ func overviewSources(enabled modules.Set, g *goalsservice.Service, c *creditsser
 	if enabled.Has(modules.Cashflow) {
 		ocf, hf = cf, cf
 	}
-	return overview.New(og, oc, oi, osv, ocf), overview.NewHistory(hg, hc, hi, hs, hf)
+	if enabled.Has(modules.Insurance) {
+		oin = ins
+	}
+	return overview.New(og, oc, oi, osv, ocf, oin), overview.NewHistory(hg, hc, hi, hs, hf)
 }
 
 // frontend returns the frontend built into the binary, or nil (the server then

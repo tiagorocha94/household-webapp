@@ -499,6 +499,7 @@ func TestCashflowCategoryRolesImportAndExport(t *testing.T) {
 	cats := [][]string{
 		categoriesHeader,
 		{"goal pot", "expense", "target", "#7C3AED", "", "goals"},
+		{"insurance", "expense", "shield-check", "#0EA5E9", "", "insurance"},
 		{"invest", "expense", "trending-up", "#0D9488", "", "investments"},
 		{"mortgage", "expense", "house", "#8D6E63", "", "credits"},
 		{"salary", "income", "briefcase", "#16A34A", "", ""},
@@ -512,7 +513,7 @@ func TestCashflowCategoryRolesImportAndExport(t *testing.T) {
 	if err := newRunner().Import(db, dir); err != nil {
 		t.Fatalf("Import() error = %v", err)
 	}
-	for role, want := range map[string]string{"savings": "saving", "investments": "invest", "goals": "goal pot", "credits": "mortgage"} {
+	for role, want := range map[string]string{"savings": "saving", "investments": "invest", "goals": "goal pot", "credits": "mortgage", "insurance": "insurance"} {
 		got := queryString(t, db, "SELECT GROUP_CONCAT(name) FROM cashflow_categories WHERE role = '"+role+"'")
 		if got != want {
 			t.Errorf("categories with role %s = %q, want %q", role, got, want)

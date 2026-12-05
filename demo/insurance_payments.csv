@@ -1,6 +1,6 @@
 policy,month,amount_cents,description,movement
-Car insurance,2026-08,3800,Monthly premium,
-Car insurance,2026-09,3800,Monthly premium,
-Car insurance,2026-10,3800,Monthly premium,
-Car insurance,2026-11,3800,Monthly premium,
+Car insurance,2026-08,3800,Monthly premium,73ca1e8c-444e-5d60-8c2b-002afbc80f8f
+Car insurance,2026-09,3800,Monthly premium,ea343e8b-72f9-5460-ad7c-4f077ec67594
+Car insurance,2026-10,3800,Monthly premium,bc2f6409-aee8-58e7-b631-598f1d46fe1d
+Car insurance,2026-11,3800,Monthly premium,23c66c08-d698-5f8f-888d-a77042629f76
 Health insurance,2026-01,24000,Yearly premium,
