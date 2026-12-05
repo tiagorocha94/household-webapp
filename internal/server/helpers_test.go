@@ -22,6 +22,9 @@ import (
 	goalsapi "github.com/tiagorocha94/household-webapp/internal/goals/api"
 	goalsservice "github.com/tiagorocha94/household-webapp/internal/goals/service"
 	goalsstore "github.com/tiagorocha94/household-webapp/internal/goals/store"
+	insuranceapi "github.com/tiagorocha94/household-webapp/internal/insurance/api"
+	insuranceservice "github.com/tiagorocha94/household-webapp/internal/insurance/service"
+	insurancestore "github.com/tiagorocha94/household-webapp/internal/insurance/store"
 	investmentsapi "github.com/tiagorocha94/household-webapp/internal/investments/api"
 	investmentsservice "github.com/tiagorocha94/household-webapp/internal/investments/service"
 	investmentsstore "github.com/tiagorocha94/household-webapp/internal/investments/store"
@@ -68,6 +71,7 @@ func newTestServerOptions(t *testing.T, authOptions authapi.Options, options Opt
 		creditsapi.New(creditsService),
 		investmentsapi.New(investmentsService),
 		savingsapi.New(savingsService),
+		insuranceapi.New(insuranceservice.New(insurancestore.New(db))),
 		cashflowapi.New(cashflowService),
 		overviewapi.New(
 			overview.New(goalsService, creditsService, investmentsService, savingsService, cashflowService),

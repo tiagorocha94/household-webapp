@@ -53,7 +53,7 @@ Sub-packages import the root for the types, never the other way round, so
 there are no import cycles. Wiring sites alias them by module
 (`creditsstore`, `creditsservice`, `creditsapi`, and so on).
 
-All six modules (`auth`, `goals`, `credits`, `investments`, `savings`, `cashflow`) are split this way. The `overview` package is the exception: it owns no tables, so it has only a service that reads the other modules' services and an `api/` handler ([Home overview](../modules/home/overview.md)). Add
+All seven modules (`auth`, `goals`, `credits`, `investments`, `savings`, `insurance`, `cashflow`) are split this way. The `overview` package is the exception: it owns no tables, so it has only a service that reads the other modules' services and an `api/` handler ([Home overview](../modules/home/overview.md)). Add
 `<entity>_store.go`-style splitting inside a sub-package once a file passes
 roughly 250-300 lines. Module-specific notes:
 

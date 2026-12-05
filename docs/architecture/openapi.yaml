@@ -7,7 +7,7 @@ info:
     cookie obtained from POST /auth/login, so it is intended for same-origin
     clients. Data changes go through the CSV files, not the browser API; enrolled
     phones write cashflow movements with a device token (see POST
-    /devices/enrol) and may also read the goals, credits, investments and savings endpoints with it. Every logged-in user can read all
+    /devices/enrol) and may also read the goals, credits, investments, savings and insurance endpoints with it. Every logged-in user can read all
     data. Amounts are integers in cents 
     (hundredths of a euro), and every money property ends in "Cents". 
     Months are YYYY-MM strings. Errors are JSON objects of the form 
@@ -39,7 +39,7 @@ paths:
       responses:
         "200":
           description: Version
-          content: { application/json: { schema: { type: object, properties: { version: { type: string }, syncApi: { type: integer, description: The version of the sync protocol (POST /sync/cashflow). It goes up when a change would break an app built for the old one. }, modules: { type: array, description: The feature modules this server runs (set by modules in config.yaml). The routes of a module that is not listed answer 404., items: { type: string, enum: [cashflow, goals, savings, credits, investments] } } }, required: [version, syncApi, modules] } } }
+          content: { application/json: { schema: { type: object, properties: { version: { type: string }, syncApi: { type: integer, description: The version of the sync protocol (POST /sync/cashflow). It goes up when a change would break an app built for the old one. }, modules: { type: array, description: The feature modules this server runs (set by modules in config.yaml). The routes of a module that is not listed answer 404., items: { type: string, enum: [cashflow, goals, savings, credits, investments, insurance] } } }, required: [version, syncApi, modules] } } }
   /auth/login:
     post:
       summary: Log in and start a session
@@ -271,6 +271,33 @@ paths:
       parameters: [ { $ref: "#/components/parameters/Id" } ]
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SavingsSnapshot" } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /insurance:
+    get:
+      security: [ { sessionCookie: [] }, { deviceToken: [] } ]
+      summary: Insurance policies with their figures, active ones first, then by name
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/InsurancePolicy" } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /insurance/{id}:
+    get:
+      security: [ { sessionCookie: [] }, { deviceToken: [] } ]
+      summary: Insurance policy with its figures
+      parameters: [ { $ref: "#/components/parameters/Id" } ]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/InsurancePolicy" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /insurance/{id}/payments:
+    get:
+      security: [ { sessionCookie: [] }, { deviceToken: [] } ]
+      summary: Premiums paid on a policy, newest month first
+      parameters: [ { $ref: "#/components/parameters/Id" } ]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/InsurancePayment" } } } } }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
@@ -623,6 +650,32 @@ components:
         principalCents: { type: integer }
         interestCents: { type: integer }
         totalCents: { type: integer }
+        description: { type: string }
+        createdAt: { type: string, format: date-time }
+    InsurancePolicy:
+      type: object
+      required: [id, name, kind, insurer, policyNumber, startMonth, endMonth, credit, status, notes, paymentCount, totalPaidCents, lastPaymentMonth]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        kind: { type: string, enum: [life, home, car, health, other] }
+        insurer: { type: string }
+        policyNumber: { type: string }
+        startMonth: { type: string }
+        endMonth: { type: string, nullable: true, description: "The last month of the policy; null when it has none." }
+        credit: { type: string, nullable: true, description: "Name of the credit that required the policy; null when it is not linked. A plain link: it can name a credit that does not exist." }
+        status: { type: string, enum: [active, ended], description: "ended once the end month has passed." }
+        notes: { type: string }
+        paymentCount: { type: integer }
+        totalPaidCents: { type: integer }
+        lastPaymentMonth: { type: string, nullable: true }
+    InsurancePayment:
+      type: object
+      required: [id, month, amountCents, description, createdAt]
+      properties:
+        id: { type: integer }
+        month: { type: string }
+        amountCents: { type: integer }
         description: { type: string }
         createdAt: { type: string, format: date-time }
     InvestmentEntity:

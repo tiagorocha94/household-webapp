@@ -1,8 +1,6 @@
 # Insurance Module Schema
 
-Not built yet: this page describes the agreed design
-([ADR 024](../../decisions/024-insurance-module.md)). The tables will be added
-by the next migration. Shared conventions:
+Agreed in [ADR 024](../../decisions/024-insurance-module.md). Shared conventions:
 [database.md](../../architecture/database.md).
 
 ```text

@@ -1,7 +1,8 @@
 # Insurance
 
-Not built yet: this page describes the agreed design
-([ADR 024](../../decisions/024-insurance-module.md)). It is built in steps.
+Built in steps ([ADR 024](../../decisions/024-insurance-module.md)). Policies,
+payments, the CSV files and the read API are there. The web pages, the real cost
+on the credit page and payments from the phone are not built yet.
 
 ## Overview
 

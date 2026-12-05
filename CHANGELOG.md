@@ -4,6 +4,9 @@ User-facing changes only. Describes what users can see and do in the application
 
 ## [Unreleased]
 
+### Insurance
+- A new module, `insurance`, keeps the household's insurance policies and the premiums paid on them, in `insurance_policies.csv` and `insurance_payments.csv` (see [Insurance CSV files](docs/modules/insurance/csv.md)). A policy is life, home, car, health or other, and can name the credit that required it in its `credit` column. The policies and their payments can be read through the API, also from a phone. Like every module it runs unless `modules` in `config.yaml` leaves it out; without the two files it is simply empty.
+
 ## [v0.3.0] - 2026-12-03
 
 Goal accounts can have an owner and a phone can deposit into them; the server can also back up its database and create each month's goal allocations by itself. **Update the two goals CSV files before starting** (see Goals).

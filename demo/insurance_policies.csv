@@ -1,0 +1,3 @@
+name,kind,insurer,policy_number,start_month,end_month,credit,notes
+Car insurance,car,Demo Insurance,DEMO-INS-0001,2025-12,,Car loan,Full cover required by the loan
+Health insurance,health,Demo Insurance,DEMO-INS-0002,2026-01,,,
