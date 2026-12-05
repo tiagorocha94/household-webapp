@@ -27,6 +27,7 @@ describe('the shell in Portuguese', () => {
       'Objetivos',
       'Poupança',
       'Créditos',
+      'Seguros',
       'Investimentos',
     ]);
   });

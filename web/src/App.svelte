@@ -27,6 +27,8 @@
   import Login from './pages/Login.svelte';
   import NetWorth from './pages/NetWorth.svelte';
   import Notifications from './pages/Notifications.svelte';
+  import Policies from './pages/insurance/Policies.svelte';
+  import Policy from './pages/insurance/Policy.svelte';
   import NotFound from './pages/NotFound.svelte';
   import Settings from './pages/Settings.svelte';
   import SavingsAccount from './pages/savings/Account.svelte';
@@ -45,6 +47,8 @@
     { name: 'saving', pattern: '/savings/:id' },
     { name: 'credits', pattern: '/credits' },
     { name: 'contract', pattern: '/credits/:id' },
+    { name: 'insurance', pattern: '/insurance' },
+    { name: 'policy', pattern: '/insurance/:id' },
     { name: 'investments', pattern: '/investments' },
     { name: 'entity', pattern: '/investments/entities/:id' },
     { name: 'instrument', pattern: '/investments/instruments/:id' },
@@ -150,6 +154,10 @@
             <Contracts />
           {:else if match?.name === 'contract' && Number.isInteger(id)}
             <Contract {id} />
+          {:else if match?.name === 'insurance'}
+            <Policies />
+          {:else if match?.name === 'policy' && Number.isInteger(id)}
+            <Policy {id} />
           {:else if match?.name === 'investments'}
             <Entities />
           {:else if match?.name === 'entity' && Number.isInteger(id)}
