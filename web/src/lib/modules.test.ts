@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MODULES, isEnabled, moduleOfRoute, visibleNav } from './modules';
+import { ApiError } from '../api/client';
+import { MODULES, isEnabled, moduleOfRoute, readIfRunning, visibleNav } from './modules';
 import { NAV } from './nav';
 
 describe('moduleOfRoute', () => {
@@ -50,5 +51,31 @@ describe('visibleNav', () => {
 
   it('gives every module an item', () => {
     expect(new Set(NAV.flatMap((i) => (i.module ? [i.module] : [])))).toEqual(new Set(MODULES));
+  });
+});
+
+describe('readIfRunning', () => {
+  it('reads when the module runs', async () => {
+    expect(await readIfRunning(true, () => Promise.resolve([1]))).toEqual([1]);
+  });
+
+  it('does not read when the module does not run', async () => {
+    let read = false;
+    const result = await readIfRunning(false, () => {
+      read = true;
+      return Promise.resolve([1]);
+    });
+    expect(result).toBeNull();
+    expect(read).toBe(false);
+  });
+
+  it('is null when the server answers not found', async () => {
+    expect(await readIfRunning(true, () => Promise.reject(new ApiError(404, 'gone')))).toBeNull();
+  });
+
+  it('passes other errors on', async () => {
+    await expect(
+      readIfRunning(true, () => Promise.reject(new ApiError(500, 'broken'))),
+    ).rejects.toThrow('broken');
   });
 });

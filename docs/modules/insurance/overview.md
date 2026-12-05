@@ -1,8 +1,8 @@
 # Insurance
 
 Built in steps ([ADR 024](../../decisions/024-insurance-module.md)). Policies,
-payments, the CSV files, the read API and the web pages are there. The real cost
-on the credit page and payments from the phone are not built yet.
+payments, the CSV files, the read API, the web pages and the real cost on the
+credit page are there. Payments from the phone are not built yet.
 
 ## Overview
 
@@ -42,7 +42,8 @@ the last payment.
 
 **Insurance** in the menu lists the policies, active ones first and ended ones
 below, with the total paid on every policy and how many are linked to a credit.
-Each policy opens on its own page with its figures, the credit it is linked to,
+Each policy opens on its own page with its figures, the credit it is linked to
+(a link to the credit's page when the credits module runs and knows the name),
 its notes and its payments, newest first.
 
 ## Link to a credit
