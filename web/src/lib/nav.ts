@@ -58,6 +58,14 @@ export const NAV: NavItem[] = [
     module: 'credits',
   },
   {
+    label: 'Insurance',
+    key: 'shell.nav.insurance',
+    path: '/insurance',
+    icon: 'shield-check',
+    sections: ['insurance'],
+    module: 'insurance',
+  },
+  {
     label: 'Investments',
     key: 'shell.nav.investments',
     path: '/investments',

@@ -6,8 +6,9 @@ const RUNNING: Record<string, string[]> = {
   cashflow: ['cashflow'],
   'goals+savings': ['goals', 'savings'],
 };
-// The modules with pages and a Home section. Insurance has neither yet (ADR 024).
-const ALL = RUNNING.all.filter((module) => module !== 'insurance');
+const ALL = RUNNING.all;
+// The modules with a section on Home. Insurance has none.
+const ON_HOME = ALL.filter((module) => module !== 'insurance');
 
 async function signIn(page: Page) {
   await page.goto('/');
@@ -44,7 +45,7 @@ test('Home shows only the sections of the modules that run', async ({ page }, in
   await page.goto('/#/');
   // Cashflow is the first section, so once it shows (or is known to be left out) the page has loaded.
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  for (const module of ALL) {
+  for (const module of ON_HOME) {
     const section = page.locator(`section[aria-labelledby="${module}"]`);
     if (running.includes(module)) await expect(section).toBeVisible();
     else await expect(section).toHaveCount(0);

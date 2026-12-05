@@ -1,7 +1,14 @@
 // Which feature modules the server runs, and which pages belong to which.
 import type { NavItem } from './nav';
 
-export const MODULES = ['cashflow', 'goals', 'savings', 'credits', 'investments'] as const;
+export const MODULES = [
+  'cashflow',
+  'goals',
+  'savings',
+  'credits',
+  'investments',
+  'insurance',
+] as const;
 export type ModuleName = (typeof MODULES)[number];
 
 /**
@@ -24,6 +31,9 @@ export function moduleOfRoute(name: string | undefined): ModuleName | null {
     case 'credits':
     case 'contract':
       return 'credits';
+    case 'insurance':
+    case 'policy':
+      return 'insurance';
     case 'investments':
     case 'entity':
     case 'instrument':

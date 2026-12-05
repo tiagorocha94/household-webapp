@@ -9,6 +9,7 @@ describe('moduleOfRoute', () => {
     expect(moduleOfRoute('saving')).toBe('savings');
     expect(moduleOfRoute('contract')).toBe('credits');
     expect(moduleOfRoute('instrument')).toBe('investments');
+    expect(moduleOfRoute('policy')).toBe('insurance');
   });
 
   it('leaves the pages that are always there without a module', () => {

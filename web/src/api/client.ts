@@ -11,6 +11,8 @@ export type Movement = components['schemas']['Movement'];
 export type Projection = components['schemas']['Projection'];
 export type Contract = components['schemas']['Contract'];
 export type Payment = components['schemas']['Payment'];
+export type InsurancePolicy = components['schemas']['InsurancePolicy'];
+export type InsurancePayment = components['schemas']['InsurancePayment'];
 export type InvestmentEntity = components['schemas']['InvestmentEntity'];
 export type InvestmentInstrument = components['schemas']['InvestmentInstrument'];
 export type InvestmentContribution = components['schemas']['InvestmentContribution'];
@@ -134,6 +136,11 @@ export const api = {
   contract: (id: number) => unwrap(client.GET('/credits/{id}', { params: { path: { id } } })),
   contractPayments: (id: number) =>
     unwrap(client.GET('/credits/{id}/payments', { params: { path: { id } } })),
+  insurance: () => unwrap(client.GET('/insurance')),
+  insurancePolicy: (id: number) =>
+    unwrap(client.GET('/insurance/{id}', { params: { path: { id } } })),
+  insurancePayments: (id: number) =>
+    unwrap(client.GET('/insurance/{id}/payments', { params: { path: { id } } })),
   investments: () => unwrap(client.GET('/investments/entities')),
   entity: (id: number) =>
     unwrap(client.GET('/investments/entities/{id}', { params: { path: { id } } })),
