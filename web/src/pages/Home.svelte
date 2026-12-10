@@ -94,17 +94,17 @@
             })}
           />
         {/if}
-        {#if o.investments}
-          <Stat
-            label={t('shell.home.invested')}
-            value={formatCents(o.investments.currentValueCents)}
-          />
-        {/if}
         {#if o.savings && o.savings.accounts > 0}
           <Stat
             label={t('shell.nav.savings')}
             value={formatCents(o.savings.balanceCents)}
             note={savingsNote(o.savings) ?? undefined}
+          />
+        {/if}
+        {#if o.investments}
+          <Stat
+            label={t('shell.home.invested')}
+            value={formatCents(o.investments.currentValueCents)}
           />
         {/if}
       </Stats>
@@ -313,66 +313,69 @@
             <p class="more"><a href={href('/credits')}>{t('shell.home.allCredits')}</a></p>
           </section>
         {/if}
+      </div>
 
-        {#if o.investments}
-          <section class="section" aria-labelledby="investments">
-            <h2 id="investments">{t('shell.nav.investments')}</h2>
-            {#if o.holdings.length === 0}
-              <p class="muted">{t('shell.home.noInvestments')}</p>
-            {:else}
+      {#if (o.savings && o.savings.accounts > 0) || o.investments}
+        <div class="columns">
+          {#if o.savings && o.savings.accounts > 0}
+            <section class="section" aria-labelledby="savings">
+              <h2 id="savings">{t('shell.nav.savings')}</h2>
+              <ul class="groups">
+                {#each o.savings.items as a (a.id)}
+                  <li>
+                    <div class="line">
+                      <a href={href(`/savings/${a.id}`)}>{a.name}</a>
+                      <strong>{formatCents(a.balanceCents)}</strong>
+                    </div>
+                    {#if a.targetCents !== null}
+                      <ProgressBar
+                        pct={a.progressPct}
+                        label={t('shell.home.progressOf', { name: a.name })}
+                      />
+                    {/if}
+                    <span class="muted small">{savingsAccountNote(a)}</span>
+                  </li>
+                {/each}
+              </ul>
               <table class="ledger">
                 <tbody>
-                  {#each o.holdings as h (h.id)}
-                    <tr>
-                      <td><a href={href(`/investments/entities/${h.id}`)}>{h.name}</a></td>
-                      <td class="num">{formatCents(h.valueCents)}</td>
-                    </tr>
-                  {/each}
                   <tr>
                     <td><strong>{t('shell.common.total')}</strong></td>
-                    <td class="num"
-                      ><strong>{formatCents(o.investments.currentValueCents)}</strong></td
-                    >
+                    <td class="num"><strong>{formatCents(o.savings.balanceCents)}</strong></td>
                   </tr>
                 </tbody>
               </table>
-            {/if}
-            <p class="more"><a href={href('/investments')}>{t('shell.home.allInvestments')}</a></p>
-          </section>
-        {/if}
-      </div>
-
-      {#if o.savings && o.savings.accounts > 0}
-        <div class="columns">
-          <section class="section" aria-labelledby="savings">
-            <h2 id="savings">{t('shell.nav.savings')}</h2>
-            <ul class="groups">
-              {#each o.savings.items as a (a.id)}
-                <li>
-                  <div class="line">
-                    <a href={href(`/savings/${a.id}`)}>{a.name}</a>
-                    <strong>{formatCents(a.balanceCents)}</strong>
-                  </div>
-                  {#if a.targetCents !== null}
-                    <ProgressBar
-                      pct={a.progressPct}
-                      label={t('shell.home.progressOf', { name: a.name })}
-                    />
-                  {/if}
-                  <span class="muted small">{savingsAccountNote(a)}</span>
-                </li>
-              {/each}
-            </ul>
-            <table class="ledger">
-              <tbody>
-                <tr>
-                  <td><strong>{t('shell.common.total')}</strong></td>
-                  <td class="num"><strong>{formatCents(o.savings.balanceCents)}</strong></td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="more"><a href={href('/savings')}>{t('shell.home.allSavings')}</a></p>
-          </section>
+              <p class="more"><a href={href('/savings')}>{t('shell.home.allSavings')}</a></p>
+            </section>
+          {/if}
+          {#if o.investments}
+            <section class="section" aria-labelledby="investments">
+              <h2 id="investments">{t('shell.nav.investments')}</h2>
+              {#if o.holdings.length === 0}
+                <p class="muted">{t('shell.home.noInvestments')}</p>
+              {:else}
+                <table class="ledger">
+                  <tbody>
+                    {#each o.holdings as h (h.id)}
+                      <tr>
+                        <td><a href={href(`/investments/entities/${h.id}`)}>{h.name}</a></td>
+                        <td class="num">{formatCents(h.valueCents)}</td>
+                      </tr>
+                    {/each}
+                    <tr>
+                      <td><strong>{t('shell.common.total')}</strong></td>
+                      <td class="num"
+                        ><strong>{formatCents(o.investments.currentValueCents)}</strong></td
+                      >
+                    </tr>
+                  </tbody>
+                </table>
+              {/if}
+              <p class="more">
+                <a href={href('/investments')}>{t('shell.home.allInvestments')}</a>
+              </p>
+            </section>
+          {/if}
         </div>
       {/if}
     {/if}
