@@ -50,6 +50,14 @@ export const NAV: NavItem[] = [
     module: 'savings',
   },
   {
+    label: 'Investments',
+    key: 'shell.nav.investments',
+    path: '/investments',
+    icon: 'trending-up',
+    sections: ['investments'],
+    module: 'investments',
+  },
+  {
     label: 'Credits',
     key: 'shell.nav.credits',
     path: '/credits',
@@ -64,14 +72,6 @@ export const NAV: NavItem[] = [
     icon: 'shield-check',
     sections: ['insurance'],
     module: 'insurance',
-  },
-  {
-    label: 'Investments',
-    key: 'shell.nav.investments',
-    path: '/investments',
-    icon: 'trending-up',
-    sections: ['investments'],
-    module: 'investments',
   },
 ];
 
