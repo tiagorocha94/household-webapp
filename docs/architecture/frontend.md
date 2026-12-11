@@ -38,7 +38,7 @@ Updated line; reads inside a page leave it out.
 |---------|--------|
 | `#/notifications` | Notifications: everything that needs a look, grouped as data to enter or fix and plan and budget, from the overview's `attention` list |
 | `#/` | Overview: how many things need review (linking to Notifications), key figures, this month's cashflow and budget groups, active goals, credits and investments, from one request ([Home overview](../modules/home/overview.md)) |
-| `#/net-worth` | Net worth: the current figure, assets, credit owed and cash, a chart of assets, credit and net worth over 6 months, 12 months or all, and the last six months as a table, from `GET /api/v1/overview/net-worth` ([ADR 018](../decisions/018-cash-balance-from-typed-balances.md)) |
+| `#/net-worth` | Net worth: the current figure, assets, credit owed and cash, two pie charts of the latest month (assets against credit owed, and the share of savings, investments, goals and cash in the assets), and the last six months as a table, from `GET /api/v1/overview/net-worth` ([ADR 018](../decisions/018-cash-balance-from-typed-balances.md)) |
 | `#/goals`, `#/accounts/:id`, `#/goals/:id` | Goals (totals, goal accounts), one account (goals, projection, movements), one goal |
 | `#/savings`, `#/savings/:id` | Savings (totals, accounts), one account (balance by month, movements, snapshots) |
 | `#/credits`, `#/credits/:id` | Credits (totals, active and paid off contracts), one contract with its payments |
