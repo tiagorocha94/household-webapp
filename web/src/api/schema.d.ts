@@ -2108,6 +2108,8 @@ export interface components {
             /** @description Net divided by income as a percentage scaled by 100 (2500 means 25.00%). May be negative; 0 when there is no income. */
             savingsRatePct: number;
             movementCount: number;
+            /** @description The net of every month up to and including this one, from the first month with movements (100 in one month and -50 in the next give 100, then 50). May be negative. */
+            accumulatedCents: number;
         };
         CashflowMonthDetail: {
             month: string;

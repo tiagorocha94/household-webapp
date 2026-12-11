@@ -349,3 +349,51 @@ func TestGetMonthSplitsEachPersonsExpensesIntoSpentAndPutAside(t *testing.T) {
 		t.Errorf("PeopleHistory = %+v, want %+v", detail.PeopleHistory, want)
 	}
 }
+
+func TestListMonthsAccumulatesTheNetFromTheFirstMonth(t *testing.T) {
+	t.Parallel()
+
+	db := testutil.NewDB(t)
+	service := New(store.New(db))
+	aliceID := testutil.InsertUser(t, db, "alice")
+	salaryID := testutil.MustExec(t, db,
+		`INSERT INTO cashflow_categories (name, direction, icon, color) VALUES ('salary', 'income', 'briefcase', '#16A34A')`)
+	foodID := testutil.MustExec(t, db,
+		`INSERT INTO cashflow_categories (name, direction, icon, color) VALUES ('food', 'expense', 'utensils', '#E76F51')`)
+	// 100 left over in January, 50 more spent than earned in February, 30 left over in March.
+	for i, m := range []struct {
+		categoryID int64
+		date       string
+		cents      int64
+	}{
+		{salaryID, "2026-01-05", 300},
+		{foodID, "2026-01-06", 200},
+		{salaryID, "2026-02-05", 100},
+		{foodID, "2026-02-06", 150},
+		{salaryID, "2026-03-05", 130},
+		{foodID, "2026-03-06", 100},
+	} {
+		testutil.MustExec(t, db,
+			`INSERT INTO cashflow_movements (sync_id, user_id, category_id, date, amount_cents) VALUES (?, ?, ?, ?, ?)`,
+			fmt.Sprintf("00000000-0000-4000-8000-%012d", i+1), aliceID, m.categoryID, m.date, m.cents)
+	}
+
+	months, err := service.ListMonths()
+	if err != nil {
+		t.Fatalf("ListMonths() error = %v", err)
+	}
+	type row struct {
+		month       string
+		net         money.Cents
+		accumulated money.Cents
+	}
+	var got []row
+	for _, m := range months {
+		got = append(got, row{m.Month, m.NetCents, m.AccumulatedCents})
+	}
+	// Newest first, each balance carrying everything before it.
+	want := []row{{"2026-03", 30, 80}, {"2026-02", -50, 50}, {"2026-01", 100, 100}}
+	if !slices.Equal(got, want) {
+		t.Errorf("ListMonths() = %v, want %v", got, want)
+	}
+}
