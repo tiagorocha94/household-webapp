@@ -29,6 +29,7 @@ function month(m: string, income: number, expense: number, count = 1): CashflowM
     netCents: net,
     savingsRatePct: income > 0 ? Math.trunc((net * 10000) / income) : 0,
     movementCount: count,
+    accumulatedCents: net,
   };
 }
 

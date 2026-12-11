@@ -726,6 +726,7 @@ function cashflowMonthSummary(m: string, rows: CashflowMovement[]): CashflowMont
     netCents,
     savingsRatePct: incomeCents > 0 ? Math.trunc((netCents * 10000) / incomeCents) : 0,
     movementCount: rows.length,
+    accumulatedCents: 0,
   };
 }
 
@@ -735,6 +736,12 @@ const cashflowMonths: CashflowMonth[] = [
   .sort()
   .reverse()
   .map((m) => cashflowMonthSummary(m, cashflowDates(m)));
+// Like the server: the net of every month up to and including each one.
+let runningCents = 0;
+for (const month of [...cashflowMonths].reverse()) {
+  runningCents += month.netCents;
+  month.accumulatedCents = runningCents;
+}
 
 function cashflowMonthDetail(m: string) {
   const rows = cashflowDates(m);

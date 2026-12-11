@@ -925,7 +925,7 @@ components:
         role: { type: string, enum: ["", savings, investments, goals, credits, insurance], description: "Where an expense category's money goes; empty for none. Its movements stay expenses." }
     CashflowMonth:
       type: object
-      required: [month, incomeCents, expenseCents, netCents, savingsRatePct, movementCount]
+      required: [month, incomeCents, expenseCents, netCents, savingsRatePct, movementCount, accumulatedCents]
       properties:
         month: { type: string }
         incomeCents: { type: integer }
@@ -933,6 +933,7 @@ components:
         netCents: { type: integer, description: Income minus expenses. May be negative. }
         savingsRatePct: { type: integer, description: "Net divided by income as a percentage scaled by 100 (2500 means 25.00%). May be negative; 0 when there is no income." }
         movementCount: { type: integer }
+        accumulatedCents: { type: integer, description: "The net of every month up to and including this one, from the first month with movements (100 in one month and -50 in the next give 100, then 50). May be negative." }
     CashflowMonthDetail:
       type: object
       required: [month, incomeCents, expenseCents, netCents, savingsRatePct, movementCount, byCategory, savedCents, byUser, peopleHistory, byGroup]
