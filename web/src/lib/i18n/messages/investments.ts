@@ -50,9 +50,6 @@ export const en = {
   'invest.networth.assets': 'Assets',
   'invest.networth.owedOnCredits': 'Owed on credits',
   'invest.networth.cash': 'Cash',
-  'invest.networth.range': 'Range',
-  'invest.networth.rangeAll': 'All',
-  'invest.networth.rangeMonths': '{count} months',
   'invest.networth.byMonth': 'By month',
   'invest.networth.month': 'Month',
   'invest.networth.savings': 'Savings',
@@ -61,7 +58,13 @@ export const en = {
   'invest.networth.owed': 'Owed',
   'invest.networth.note':
     "The history starts at the first month with cashflow. A month without a savings or investment snapshot keeps the last earlier one. Cash is each person's typed bank balance and the cashflow after it, or the cashflow from zero when none was typed. Goals show the money saved in the goals that are active now. Credit owed is shown without the value of what it paid for, which is not recorded.",
-  'invest.networth.chartSummary': 'Assets, credit owed and net worth from {from} to {to}.',
+  'invest.networth.pieAgainstCredit': 'Assets against credit, {month}',
+  'invest.networth.pieAgainstCreditSummary': 'Assets of {assets} against {owed} owed on credits.',
+  'invest.networth.pieAssets': 'What the assets are made of, {month}',
+  'invest.networth.pieAssetsSummary':
+    'The share of savings, investments, goals and cash in the assets.',
+  'invest.networth.pieNegative':
+    'A part below zero, such as an overdrawn cash balance, is left out of the pie.',
 } as const;
 
 export const pt: Record<keyof typeof en, string> = {
@@ -116,9 +119,6 @@ export const pt: Record<keyof typeof en, string> = {
   'invest.networth.assets': 'Ativos',
   'invest.networth.owedOnCredits': 'Em dívida nos créditos',
   'invest.networth.cash': 'Dinheiro',
-  'invest.networth.range': 'Período',
-  'invest.networth.rangeAll': 'Tudo',
-  'invest.networth.rangeMonths': '{count} meses',
   'invest.networth.byMonth': 'Por mês',
   'invest.networth.month': 'Mês',
   'invest.networth.savings': 'Poupança',
@@ -127,6 +127,12 @@ export const pt: Record<keyof typeof en, string> = {
   'invest.networth.owed': 'Em dívida',
   'invest.networth.note':
     'O histórico começa no primeiro mês com cashflow. Um mês sem valor de poupança ou de investimentos mantém o último anterior. O dinheiro é o saldo bancário indicado por cada pessoa mais o cashflow seguinte, ou o cashflow a partir de zero quando não foi indicado nenhum. Os objetivos mostram o dinheiro guardado nos objetivos ativos agora. O crédito em dívida é mostrado sem o valor do que pagou, que não é registado.',
-  'invest.networth.chartSummary':
-    'Ativos, crédito em dívida e património líquido de {from} a {to}.',
+  'invest.networth.pieAgainstCredit': 'Ativos contra crédito, {month}',
+  'invest.networth.pieAgainstCreditSummary':
+    'Ativos de {assets} contra {owed} em dívida nos créditos.',
+  'invest.networth.pieAssets': 'De que são feitos os ativos, {month}',
+  'invest.networth.pieAssetsSummary':
+    'O peso da poupança, dos investimentos, dos objetivos e do dinheiro nos ativos.',
+  'invest.networth.pieNegative':
+    'Uma parte abaixo de zero, como um saldo negativo em dinheiro, fica de fora do gráfico.',
 };

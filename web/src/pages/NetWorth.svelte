@@ -1,7 +1,7 @@
 <script lang="ts">
   import { api } from '../api/client';
   import Async from '../components/Async.svelte';
-  import NetWorthChart from '../components/NetWorthChart.svelte';
+  import PieChart from '../components/PieChart.svelte';
   import Stat from '../components/Stat.svelte';
   import Stats from '../components/Stats.svelte';
   import { formatChange } from '../lib/cashflow';
@@ -10,14 +10,66 @@
   import { serverModules } from '../lib/modules.svelte';
   import { formatCents } from '../lib/money';
   import { formatMonth } from '../lib/month';
-  import { changeOver, inRange, rangeLabel, ranges, type Range } from '../lib/networth';
+  import { changeOver } from '../lib/networth';
+  import type { NetWorthMonth } from '../api/client';
+  import type { PiePart } from '../lib/pie';
   import { Resource } from '../lib/resource.svelte';
 
   const history = new Resource(() => api.netWorth());
-  let range = $state<Range>(12);
   // The figures of a module that does not run are always zero, so they are left out.
   const runs = (module: Parameters<typeof isEnabled>[1]) =>
     isEnabled(serverModules.enabled, module);
+
+  // The latest month as pies. The history is in the table below: a credit of
+  // hundreds of thousands hides month by month changes on a line, but not here.
+  function assetsAgainstCredit(now: NetWorthMonth): PiePart[] {
+    return [
+      {
+        key: 'assets',
+        label: t('invest.networth.assets'),
+        cents: now.assetsCents,
+        color: 'var(--in)',
+      },
+      {
+        key: 'owed',
+        label: t('invest.networth.owedOnCredits'),
+        cents: now.creditCents,
+        color: 'var(--out)',
+      },
+    ];
+  }
+  function assetParts(now: NetWorthMonth): PiePart[] {
+    const parts: (PiePart & { module?: Parameters<typeof isEnabled>[1] })[] = [
+      {
+        key: 'savings',
+        label: t('invest.networth.savings'),
+        cents: now.savingsCents,
+        color: 'var(--series-1)',
+        module: 'savings',
+      },
+      {
+        key: 'investments',
+        label: t('invest.networth.investments'),
+        cents: now.investmentsCents,
+        color: 'var(--series-2)',
+        module: 'investments',
+      },
+      {
+        key: 'goals',
+        label: t('invest.networth.goals'),
+        cents: now.goalsCents,
+        color: 'var(--series-3)',
+        module: 'goals',
+      },
+      {
+        key: 'cash',
+        label: t('invest.networth.cash'),
+        cents: now.cashCents,
+        color: 'var(--accent)',
+      },
+    ];
+    return parts.filter((p) => !p.module || runs(p.module));
+  }
 </script>
 
 <h1>{t('invest.networth.title')}</h1>
@@ -58,15 +110,26 @@
         <Stat label={t('invest.networth.cash')} value={formatCents(now.cashCents)} />
       </Stats>
 
+      {#if runs('credits')}
+        <section class="section">
+          <h2>{t('invest.networth.pieAgainstCredit', { month: formatMonth(now.month) })}</h2>
+          <PieChart
+            parts={assetsAgainstCredit(now)}
+            summary={t('invest.networth.pieAgainstCreditSummary', {
+              assets: formatCents(now.assetsCents),
+              owed: formatCents(now.creditCents),
+            })}
+          />
+        </section>
+      {/if}
+
+      {@const parts = assetParts(now)}
       <section class="section">
-        <div class="filters" role="group" aria-label={t('invest.networth.range')}>
-          {#each ranges as r (r)}
-            <button type="button" aria-pressed={range === r} onclick={() => (range = r)}>
-              {rangeLabel(r)}
-            </button>
-          {/each}
-        </div>
-        <NetWorthChart months={inRange(months, range)} />
+        <h2>{t('invest.networth.pieAssets', { month: formatMonth(now.month) })}</h2>
+        <PieChart {parts} summary={t('invest.networth.pieAssetsSummary')} />
+        {#if parts.some((p) => p.cents < 0)}
+          <p class="muted">{t('invest.networth.pieNegative')}</p>
+        {/if}
       </section>
 
       <section class="section">
@@ -127,24 +190,5 @@
   .ledger th,
   .ledger td {
     white-space: nowrap;
-  }
-  .filters {
-    display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.8rem;
-  }
-  .filters button {
-    font: inherit;
-    padding: 0.2rem 0.8rem;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  .filters button[aria-pressed='true'] {
-    color: var(--bg);
-    background: var(--ink);
-    border-color: var(--ink);
   }
 </style>
