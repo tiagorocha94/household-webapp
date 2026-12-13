@@ -43,6 +43,13 @@ type apiMonth struct {
 	MovementCount  int         `json:"movementCount"`
 }
 
+// apiMonthRow is a month of the list: the month plus the net accumulated up to
+// it, which a single month does not carry.
+type apiMonthRow struct {
+	apiMonth
+	AccumulatedCents money.Cents `json:"accumulatedCents"`
+}
+
 // apiMonthDetail embeds apiMonth so its fields are flattened into the object.
 type apiMonthDetail struct {
 	apiMonth
@@ -136,9 +143,9 @@ func (h *Handler) ListMonths(_ *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := make([]apiMonth, 0, len(months))
+	out := make([]apiMonthRow, 0, len(months))
 	for _, m := range months {
-		out = append(out, toAPIMonth(m))
+		out = append(out, apiMonthRow{apiMonth: toAPIMonth(m), AccumulatedCents: m.AccumulatedCents})
 	}
 	return out, nil
 }

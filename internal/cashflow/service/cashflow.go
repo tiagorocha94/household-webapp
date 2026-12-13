@@ -58,7 +58,24 @@ func (s *Service) OwnCash(username, m string) (*money.Cents, error) {
 
 // ListMonths returns one summary per month that has movements, newest first.
 func (s *Service) ListMonths() ([]cashflow.MonthSummary, error) {
-	return s.store.ListMonthSummaries()
+	months, err := s.store.ListMonthSummaries()
+	if err != nil {
+		return nil, err
+	}
+	accumulate(months)
+	return months, nil
+}
+
+// accumulate fills AccumulatedCents of months listed newest first: each month's
+// net added to the nets of all the months before it. The whole history is
+// summed here, not just what a client shows, so a shortened chart still starts
+// from the right balance.
+func accumulate(months []cashflow.MonthSummary) {
+	var running money.Cents
+	for i := len(months) - 1; i >= 0; i-- {
+		running += months[i].NetCents
+		months[i].AccumulatedCents = running
+	}
 }
 
 // GetMonth returns one month with its totals by category and by person. It

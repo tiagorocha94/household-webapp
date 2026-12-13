@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CashflowMonth } from '../api/client';
   import { formatChange } from '../lib/cashflow';
-  import { linear, niceTicks } from '../lib/chart';
+  import { extent, linear, niceTicks } from '../lib/chart';
   import { t, type MessageKey } from '../lib/i18n/index.svelte';
   import { formatCents, formatWholeEuros } from '../lib/money';
   import { formatMonth } from '../lib/month';
@@ -12,7 +12,7 @@
   // Geometry: the SVG scales to its container, so these are viewBox units.
   const width = 960;
   const height = 320;
-  const margin = { top: 16, right: 24, bottom: 34, left: 76 };
+  const margin = { top: 16, right: 84, bottom: 34, left: 76 };
   const plot = {
     left: margin.left,
     right: width - margin.right,
@@ -22,11 +22,17 @@
 
   const income = { name: 'cashflow.income' as MessageKey, color: 'var(--series-1)' };
   const expenses = { name: 'cashflow.expenses' as MessageKey, color: 'var(--series-2)' };
+  // The balance builds on every month before it, so it is a line on its own scale (right).
+  const balance = { name: 'cashflow.accumulated' as MessageKey, color: 'var(--series-3)' };
 
   const ticks = $derived(
     niceTicks(0, Math.max(...months.flatMap((m) => [m.incomeCents, m.expenseCents]), 0)),
   );
   const y = $derived(linear([ticks[0], ticks[ticks.length - 1]], [plot.bottom, plot.top]));
+  const balanceTicks = $derived(niceTicks(...extent(months.map((m) => m.accumulatedCents))));
+  const yBalance = $derived(
+    linear([balanceTicks[0], balanceTicks[balanceTicks.length - 1]], [plot.bottom, plot.top]),
+  );
   const group = $derived((plot.right - plot.left) / Math.max(months.length, 1));
   const barWidth = $derived(Math.min(30, group * 0.36));
   const center = $derived((i: number) => plot.left + (i + 0.5) * group);
@@ -64,7 +70,7 @@
 {:else}
   <figure class="chart">
     <ul class="legend">
-      {#each [income, expenses] as s}
+      {#each [income, expenses, balance] as s}
         <li><span class="swatch" style:background={s.color}></span>{t(s.name)}</li>
       {/each}
     </ul>
@@ -127,6 +133,21 @@
             fill={expenses.color}
           />
         {/each}
+
+        {#each balanceTicks as tick}
+          <text class="axis balance" x={plot.right + 10} y={yBalance(tick)} dy="0.32em">
+            {formatWholeEuros(tick)}
+          </text>
+        {/each}
+        <polyline
+          class="line"
+          fill="none"
+          stroke={balance.color}
+          points={months.map((m, i) => `${center(i)},${yBalance(m.accumulatedCents)}`).join(' ')}
+        />
+        {#each months as m, i (m.month)}
+          <circle cx={center(i)} cy={yBalance(m.accumulatedCents)} r="3.5" fill={balance.color} />
+        {/each}
       </svg>
 
       {#if hovered && hover !== null}
@@ -148,6 +169,12 @@
             <dd>{formatCents(hovered.expenseCents)}</dd>
             <dt>{t('cashflow.leftOver')}</dt>
             <dd>{formatChange(hovered.netCents)}</dd>
+            <dt>
+              <span class="swatch" style:background={balance.color}></span>{t(
+                'cashflow.accumulated',
+              )}
+            </dt>
+            <dd>{formatCents(hovered.accumulatedCents)}</dd>
           </dl>
         </div>
       {/if}
@@ -162,6 +189,7 @@
             <th class="num">{t('cashflow.income')}</th>
             <th class="num">{t('cashflow.expenses')}</th>
             <th class="num">{t('cashflow.leftOver')}</th>
+            <th class="num">{t('cashflow.accumulated')}</th>
           </tr>
         </thead>
         <tbody>
@@ -171,6 +199,7 @@
               <td class="num">{formatCents(m.incomeCents)}</td>
               <td class="num">{formatCents(m.expenseCents)}</td>
               <td class="num">{formatCents(m.netCents)}</td>
+              <td class="num">{formatCents(m.accumulatedCents)}</td>
             </tr>
           {/each}
         </tbody>
@@ -225,6 +254,13 @@
     fill: var(--muted);
     font-size: 0.78rem;
   }
+  .axis.balance {
+    fill: var(--series-3);
+  }
+  .line {
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
   .cursor {
     fill: var(--rule);
     opacity: 0.5;
@@ -232,7 +268,7 @@
   .tip {
     position: absolute;
     top: 0.5rem;
-    min-width: 11rem;
+    min-width: 14rem;
     padding: 0.55rem 0.8rem;
     background: var(--bg);
     border: 1px solid var(--rule);
@@ -249,6 +285,7 @@
   }
   .tip dt {
     color: var(--muted);
+    white-space: nowrap;
   }
   .tip dd {
     margin: 0;

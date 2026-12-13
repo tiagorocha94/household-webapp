@@ -5,6 +5,7 @@ export const en = {
   'cashflow.income': 'Income',
   'cashflow.expenses': 'Expenses',
   'cashflow.leftOver': 'Left over',
+  'cashflow.accumulated': 'Accumulated',
   'cashflow.savingsRate': 'Savings rate',
   'cashflow.movements': 'Movements',
   'cashflow.month': 'Month',
@@ -83,7 +84,8 @@ export const en = {
 
   // Chart
   'cashflow.nothingToChart': 'There is nothing to chart yet.',
-  'cashflow.chartSummary': 'Income and expenses for each month from {from} to {to}.',
+  'cashflow.chartSummary':
+    'Income, expenses and the accumulated balance for each month from {from} to {to}.',
   'cashflow.showTable': 'Show as a table',
 
   // Goal movements table
@@ -110,6 +112,7 @@ export const pt: Record<keyof typeof en, string> = {
   'cashflow.income': 'Receitas',
   'cashflow.expenses': 'Despesas',
   'cashflow.leftOver': 'Sobra',
+  'cashflow.accumulated': 'Acumulado',
   'cashflow.savingsRate': 'Taxa de poupança',
   'cashflow.movements': 'Movimentos',
   'cashflow.month': 'Mês',
@@ -180,7 +183,7 @@ export const pt: Record<keyof typeof en, string> = {
   'cashflow.byYear': 'Por ano',
 
   'cashflow.nothingToChart': 'Ainda não há nada para mostrar no gráfico.',
-  'cashflow.chartSummary': 'Receitas e despesas de cada mês, de {from} a {to}.',
+  'cashflow.chartSummary': 'Receitas, despesas e saldo acumulado de cada mês, de {from} a {to}.',
   'cashflow.showTable': 'Mostrar como tabela',
 
   'cashflow.noGoalMovements':

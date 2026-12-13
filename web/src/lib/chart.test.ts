@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linear, nearestIndex, niceTicks } from './chart';
+import { extent, linear, nearestIndex, niceTicks } from './chart';
 
 describe('niceTicks', () => {
   it('covers the range with round, evenly spaced values', () => {
@@ -48,5 +48,15 @@ describe('nearestIndex', () => {
     expect(nearestIndex(60, 0, 100, 5)).toBe(2);
     expect(nearestIndex(999, 0, 100, 5)).toBe(4);
     expect(nearestIndex(-5, 0, 100, 5)).toBe(0);
+  });
+});
+
+describe('extent', () => {
+  it('is the smallest and largest value, negatives included', () => {
+    expect(extent([50, -20, 100])).toEqual([-20, 100]);
+  });
+
+  it('is 0 and 0 without values', () => {
+    expect(extent([])).toEqual([0, 0]);
   });
 });

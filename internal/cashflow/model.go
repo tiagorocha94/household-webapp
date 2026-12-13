@@ -62,6 +62,9 @@ type MonthSummary struct {
 	// SavingsRatePct is net divided by income as a percentage scaled by 100:
 	// 2500 means 25.00%. It can be negative and is 0 when income is 0.
 	SavingsRatePct int
+	// AccumulatedCents is the net of every month up to and including this one,
+	// from the first month with movements. Only ListMonths fills it.
+	AccumulatedCents money.Cents
 }
 
 // MonthDetail is a month's summary together with where the money went, by

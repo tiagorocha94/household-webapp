@@ -63,6 +63,13 @@ term for the ratio; it is not a savings balance. A month's figures count the
 movements dated in that calendar month. Month-over-month change is computed by
 the frontend from the monthly list.
 
+The monthly list also carries `accumulatedCents`, the net of every month up to
+and including that one, from the first month with movements: 100 in one month
+and -50 in the next give 100, then 50. The server sums the whole history, so a
+chart that shows only the last months still starts from the right balance. It
+is a running total of the cashflow, not a bank balance (typed balances are
+described below).
+
 ## Boundaries
 
 - Money moved into savings, investments, goals or credits remains an expense

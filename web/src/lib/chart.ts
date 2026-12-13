@@ -46,3 +46,9 @@ export function nearestIndex(x: number, left: number, right: number, count: numb
   const t = (x - left) / (right - left);
   return Math.min(count - 1, Math.max(0, Math.round(t * (count - 1))));
 }
+
+/** The smallest and largest of the values, as the min and max of an axis; 0 and 0 when there are none. */
+export function extent(values: readonly number[]): [number, number] {
+  if (values.length === 0) return [0, 0];
+  return [Math.min(...values), Math.max(...values)];
+}
