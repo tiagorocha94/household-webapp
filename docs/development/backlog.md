@@ -54,12 +54,12 @@ ADRs rather than here.
 - Let a user dismiss one old notification that is not worth fixing. Today an
   item disappears only when its data changes or it leaves the three-month
   window ([ADR 016](../decisions/016-home-says-what-needs-a-look.md)).
-- Add credit projections such as amortization, EURIBOR periods, insurance, fees
-  and taxes.
+- Add credit projections such as amortization, EURIBOR periods, fees and taxes.
+  Insurance is already counted in a credit's real cost
+  ([ADR 024](../decisions/024-insurance-module.md)).
 - Chores, shared lists, a household calendar and household documents: see
   [Shared household modules](#shared-household-modules).
-- Track taxes (assets are parked, see [Net worth](#net-worth)). Insurance
-  policies are decided in [ADR 024](../decisions/024-insurance-module.md).
+- Track taxes. Assets are parked, see [Net worth](#net-worth).
 
 ## Shared household modules
 

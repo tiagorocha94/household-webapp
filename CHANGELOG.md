@@ -4,6 +4,15 @@ User-facing changes only. Describes what users can see and do in the application
 
 ## [Unreleased]
 
+### Overview and menu
+- Investments now sit right below Savings in the menu, and the Overview shows Net worth, Goals, Savings, Investments and Credits in the same order as the menu.
+
+### Cashflow
+- The cashflow chart draws the **accumulated balance** as a line on its own axis: each month's left over added to everything before it (+100 then -50 shows 100, then 50). It is also in the chart's table, and `GET /api/v1/cashflow/months` returns it as `accumulatedCents`. It is the running total of the household's cashflow, not a bank balance.
+
+### Net worth
+- The net worth page shows two pie charts of the latest month, assets against credit owed and the share of savings, investments, goals and cash in the assets, instead of a line over time, where a large credit hid the monthly changes. The by-month table stays.
+
 ### Insurance
 - A new module, `insurance`, keeps the household's insurance policies and the premiums paid on them, in `insurance_policies.csv` and `insurance_payments.csv` (see [Insurance CSV files](docs/modules/insurance/csv.md)). A policy is life, home, car, health or other, and can name the credit that required it in its `credit` column. The policies and their payments can be read through the API, also from a phone. Like every module it runs unless `modules` in `config.yaml` leaves it out; without the two files it is simply empty.
 - **Insurance** in the menu lists the policies, active ones first, with what was paid and the credit each one is linked to; each policy has its own page with its payments.
