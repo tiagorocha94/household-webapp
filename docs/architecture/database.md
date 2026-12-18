@@ -29,6 +29,19 @@ For nested entities within a module:
 | `goal_account_movements`   | goals  | Ledger movements                |
 | `credit_contracts`         | credits | Credit contracts               |
 | `credit_payments`          | credits | Credit payment history         |
+| `savings_accounts`         | savings | Savings accounts               |
+| `savings_movements`        | savings | Deposits and withdrawals       |
+| `savings_snapshots`        | savings | Balances typed by month        |
+| `investment_entities`      | investments | Where investments are held |
+| `investment_instruments`   | investments | Instruments of an entity   |
+| `investment_contributions` | investments | Money put into an instrument |
+| `investment_snapshots`     | investments | Instrument values by month |
+| `insurance_policies`       | insurance | Insurance policies           |
+| `insurance_payments`       | insurance | Premiums paid on a policy    |
+| `cashflow_categories`      | cashflow | Categories and their roles    |
+| `cashflow_budget_groups`   | cashflow | Budget groups                 |
+| `cashflow_movements`       | cashflow | Money in and out              |
+| `cashflow_balances`        | cashflow | Typed bank balances           |
 
 ### Rules
 

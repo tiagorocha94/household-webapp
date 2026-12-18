@@ -37,13 +37,14 @@ Updated line; reads inside a page leave it out.
 | Address | Screen |
 |---------|--------|
 | `#/notifications` | Notifications: everything that needs a look, grouped as data to enter or fix and plan and budget, from the overview's `attention` list |
-| `#/` | Overview: how many things need review (linking to Notifications), key figures, this month's cashflow and budget groups, active goals, credits and investments, from one request ([Home overview](../modules/home/overview.md)) |
+| `#/` | Overview: how many things need review (linking to Notifications), key figures, this month's cashflow and budget groups, active goals, savings, investments and credits (in the order of the menu), from one request ([Home overview](../modules/home/overview.md)) |
 | `#/net-worth` | Net worth: the current figure, assets, credit owed and cash, two pie charts of the latest month (assets against credit owed, and the share of savings, investments, goals and cash in the assets), and the last six months as a table, from `GET /api/v1/overview/net-worth` ([ADR 018](../decisions/018-cash-balance-from-typed-balances.md)) |
 | `#/goals`, `#/accounts/:id`, `#/goals/:id` | Goals (totals, goal accounts), one account (goals, projection, movements), one goal |
 | `#/savings`, `#/savings/:id` | Savings (totals, accounts), one account (balance by month, movements, snapshots) |
-| `#/credits`, `#/credits/:id` | Credits (totals, active and paid off contracts), one contract with its payments |
+| `#/credits`, `#/credits/:id` | Credits (totals, active and paid off contracts), one contract with its payments and, when policies name it, its **Linked insurance** and real cost ([ADR 024](../decisions/024-insurance-module.md)) |
+| `#/insurance`, `#/insurance/:id` | Insurance (policies, active ones first, with what was paid and the linked credit), one policy with its payments |
 | `#/investments`, `#/investments/entities/:id`, `#/investments/instruments/:id` | Investments (totals, where the money is, entities), one entity with its instruments, one instrument (history, contributions, value snapshots) |
-| `#/cashflow` | Cashflow: income and expenses by month and year, the months |
+| `#/cashflow` | Cashflow: income and expenses by month and year with the accumulated balance as a line, the months |
 | `#/cashflow/months/:month` | A month's summary: totals, budget by group, top categories, latest movements |
 | `#/cashflow/months/:month/budget`, `/categories`, `/people`, `/movements` | The full budget by group (each group opens to its categories), categories (spending and income), by person (spent, put aside and cash per person, and the last six months of what each put aside), all movements |
 
