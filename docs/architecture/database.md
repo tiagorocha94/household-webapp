@@ -24,6 +24,7 @@ For nested entities within a module:
 | `user_sessions`            | core   | Login sessions (hashed tokens)  |
 | `devices`                  | core   | Write-enabled phones (hashed secrets) |
 | `schema_migrations`        | core   | Migration tracking              |
+| `module_csv_state`         | core   | CSV revision bookkeeping of the modules |
 | `goal_accounts`            | goals  | Goal accounts                   |
 | `goal_account_goals`       | goals  | Goals within an account         |
 | `goal_account_movements`   | goals  | Ledger movements                |
@@ -42,10 +43,12 @@ For nested entities within a module:
 | `cashflow_budget_groups`   | cashflow | Budget groups                 |
 | `cashflow_movements`       | cashflow | Money in and out              |
 | `cashflow_balances`        | cashflow | Typed bank balances           |
+| `cashflow_csv_state`       | cashflow | CSV revision bookkeeping      |
 
 ### Rules
 
-- The `users`, `user_sessions`, `devices` and `schema_migrations` tables are core tables without a module prefix.
+- `TestDatabaseDocListsEveryTable` fails when a table is missing from the list above: add the row with the migration.
+- The `users`, `user_sessions`, `devices`, `schema_migrations` and `module_csv_state` tables are core tables without a module prefix.
 - All other tables must be prefixed with the module name.
 - Use singular nouns for entity names (`goal`, not `goals`) in compound names, except when the table itself represents a collection (e.g. `goal_accounts`).
 - Junction tables use both parent names.

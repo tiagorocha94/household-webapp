@@ -25,11 +25,29 @@ the design in [architecture](../architecture/overview.md).
    the spec.
 4. Update the relevant `docs/` page when behavior changes, and `CHANGELOG.md`
    when a user can see the difference ([guidelines](changelog-guidelines.md)).
+   Pages that list things go stale first, so go through
+   [the documentation checklist](#documentation-checklist) before opening the
+   pull request.
 5. Verify: `make check` (and `make lint` before pushing; `make web-check` for
    frontend changes). CI also runs the browser tests in `web/e2e` against the
    built server on the demo household, once for each set of modules; locally,
    after `make web-build build`, run `npm run e2e` in `web/` (the first time
    `npx playwright install chromium`).
+
+## Documentation checklist
+
+The pull request template repeats this. A pull request that changes the first
+column changes the second in the same pull request, not in a later catch-up:
+
+| If you change | Also update |
+|---|---|
+| What a user sees or can do (screens, endpoints, fields, CSV columns, config) | `CHANGELOG.md` under `[Unreleased]`, in the user's words ([guidelines](changelog-guidelines.md)) |
+| A route or a field of an answer | [openapi.yaml](../architecture/openapi.yaml) and `make web-types` |
+| A web screen or route, the menu or the Overview | the route table in [frontend.md](../architecture/frontend.md), the English and Portuguese texts, and the module's `overview.md` |
+| A table or a CSV file | `docs/modules/<module>/schema.md` and `csv.md`, and the table list in [database.md](../architecture/database.md) (a test checks it) |
+| A module, or what the phone reads or writes | the module lists in [AGENTS.md](../../AGENTS.md) and [README.md](../../README.md), [docs/README.md](../README.md), and the phone's side in household-mobile (planned for both repos together) |
+| A decision that will last | a new ADR, listed in [docs/README.md](../README.md) |
+| Something now done or decided | remove or reword it in [backlog.md](backlog.md) |
 
 ## Commits
 
@@ -64,6 +82,9 @@ pull request to one unit of work with its tests and docs. Release tags
 7. Update [openapi.yaml](../architecture/openapi.yaml), add the new `GET`
    routes to the `paths` table in `internal/server/openapi_test.go`, and update
    `CHANGELOG.md`.
+8. Add the module's tables to [database.md](../architecture/database.md), its
+   screens to [frontend.md](../architecture/frontend.md) and its name to the
+   module lists in [AGENTS.md](../../AGENTS.md).
 
 ## Adding a migration
 
