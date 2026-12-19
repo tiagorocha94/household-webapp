@@ -3,8 +3,10 @@ package migrations
 import (
 	"database/sql"
 	"log/slog"
+	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/tiagorocha94/household-webapp/internal/database"
@@ -101,5 +103,40 @@ func TestFailedMigrationRollsBackAndIsNotRecorded(t *testing.T) {
 	}
 	if got := count(t, db, "SELECT COUNT(*) FROM schema_migrations WHERE name = '9999_bad.sql'"); got != 0 {
 		t.Errorf("recorded migrations = %d, want 0 for a failed one", got)
+	}
+}
+
+func TestDatabaseDocListsEveryTable(t *testing.T) {
+	t.Parallel()
+
+	db := openUnmigrated(t)
+	if err := Run(db, slog.New(slog.DiscardHandler)); err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+	rows, err := db.Query(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`)
+	if err != nil {
+		t.Fatalf("list tables: %v", err)
+	}
+	defer func() {
+		if err := rows.Close(); err != nil {
+			t.Errorf("close rows: %v", err)
+		}
+	}()
+
+	doc, err := os.ReadFile(filepath.Join("..", "..", "..", "docs", "architecture", "database.md"))
+	if err != nil {
+		t.Fatalf("read database.md: %v", err)
+	}
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			t.Fatalf("scan table name: %v", err)
+		}
+		if !strings.Contains(string(doc), "`"+name+"`") {
+			t.Errorf("table %q is not in the table list of docs/architecture/database.md", name)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("list tables: %v", err)
 	}
 }

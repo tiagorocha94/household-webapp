@@ -42,8 +42,9 @@ making changes there too.
   Money is integer cents everywhere.
 - **Commits**: conventional format, atomic, each compiles on its own. Work on a
   branch and open a pull request into `main` (squash merge, see
-  [docs/development/workflow.md](docs/development/workflow.md#pull-requests)). Update `docs/` when behavior changes and `CHANGELOG.md` only for
-  user-facing changes (see [docs/development/changelog-guidelines.md](docs/development/changelog-guidelines.md)).
+  [docs/development/workflow.md](docs/development/workflow.md#pull-requests)). Update `docs/` and `CHANGELOG.md` in the same pull request as the change, going through the
+  [documentation checklist](docs/development/workflow.md#documentation-checklist) (the changelog only for
+  user-facing changes, see [docs/development/changelog-guidelines.md](docs/development/changelog-guidelines.md)).
 
 ## Frontend
 
