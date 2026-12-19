@@ -4,6 +4,10 @@ User-facing changes only. Describes what users can see and do in the application
 
 ## [Unreleased]
 
+## [v0.4.0] - 2026-12-19
+
+A new insurance module with policies and premiums, a credit's real cost, an accumulated balance on the cashflow chart and pie charts on the net worth page.
+
 ### Overview and menu
 - Investments now sit right below Savings in the menu, and the Overview shows Net worth, Goals, Savings, Investments and Credits in the same order as the menu.
 
