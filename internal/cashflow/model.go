@@ -171,7 +171,9 @@ type Movement struct {
 	Direction   string
 	AmountCents money.Cents
 	Description string
-	CreatedAt   time.Time
+	// Tags are the movement's tags in alphabetical order, or nil for none.
+	Tags      []string
+	CreatedAt time.Time
 }
 
 // MovementWrite is a movement as a device sends it: everything about it except
@@ -184,6 +186,9 @@ type MovementWrite struct {
 	Date        string
 	AmountCents money.Cents
 	Description string
+	// Tags are the movement's tags, already checked by NormalizeTags. Nil leaves
+	// the tags the movement has; an empty list removes them.
+	Tags *[]string
 }
 
 // Validate checks everything that does not need the database: a well-formed

@@ -39,7 +39,7 @@ paths:
       responses:
         "200":
           description: Version
-          content: { application/json: { schema: { type: object, properties: { version: { type: string }, syncApi: { type: integer, description: The version of the sync protocol (POST /sync/cashflow). It goes up when a change would break an app built for the old one. }, modules: { type: array, description: The feature modules this server runs (set by modules in config.yaml). The routes of a module that is not listed answer 404., items: { type: string, enum: [cashflow, goals, savings, credits, investments, insurance] } } }, required: [version, syncApi, modules] } } }
+          content: { application/json: { schema: { type: object, properties: { version: { type: string }, syncApi: { type: integer, description: The version of the sync protocol (POST /sync/cashflow). It goes up when a change would break an app built for the old one. }, features: { type: array, description: "Optional additions to the sync protocol that this server supports. An app sends the fields of a feature only when it is listed here, because an older server ignores fields it does not know and still answers ok. tags: a movement can have up to three tags (ADR 025). A server from before this list existed does not send it.", items: { type: string, enum: [tags] } }, modules: { type: array, description: The feature modules this server runs (set by modules in config.yaml). The routes of a module that is not listed answer 404., items: { type: string, enum: [cashflow, goals, savings, credits, investments, insurance] } } }, required: [version, syncApi, features, modules] } } }
   /auth/login:
     post:
       summary: Log in and start a session
@@ -459,6 +459,18 @@ components:
         date: { type: string, format: date, description: "The day as YYYY-MM-DD. Needed for upsert." }
         amountCents: { type: integer, minimum: 1, description: "Always positive; the category decides the direction. Needed for upsert." }
         description: { type: string, description: "Optional note, trimmed. For upsert." }
+        tags:
+          type: array
+          maxItems: 3
+          items: { type: string, maxLength: 24 }
+          description: >
+            Up to three tags (ADR 025), for upsert only. They are stored trimmed,
+            in lower case and without repeats, so Holiday and holiday are one
+            tag. A tag is not empty and has no comma, no `|` and no control
+            character. Leaving the key out keeps the tags the movement has; an
+            empty list removes them. More than three tags, or a bad one, rejects
+            the operation. Send it only when `features` in `GET /info` lists
+            `tags`: an older server ignores it and still answers ok.
         detail: { $ref: "#/components/schemas/SyncDetail" }
     SyncDetail:
       type: object
@@ -1009,7 +1021,7 @@ components:
         putAsideCents: { type: integer }
     CashflowMovement:
       type: object
-      required: [id, date, username, category, direction, amountCents, description, createdAt]
+      required: [id, date, username, category, direction, amountCents, description, tags, createdAt]
       properties:
         id: { type: integer }
         date: { type: string, description: Day of the movement as YYYY-MM-DD. }
@@ -1018,4 +1030,8 @@ components:
         direction: { type: string, enum: [income, expense] }
         amountCents: { type: integer, description: Always positive; direction says which way the money moved. }
         description: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+          description: The tags of the movement (ADR 025), in lower case and alphabetical order. Empty when it has none.
         createdAt: { type: string, format: date-time }

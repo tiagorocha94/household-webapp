@@ -18,6 +18,10 @@ import (
 type File struct {
 	Name   string
 	Header []string
+	// Optional is how many of the last columns of Header an older file may
+	// lack. A file without them is read as if they were empty, and the export
+	// that follows the import writes them, so the file is upgraded by itself.
+	Optional int
 }
 
 // Table is one CSV file's worth of rows to write, header row included.
@@ -29,6 +33,14 @@ type Table struct {
 // Read reads a CSV file and returns its data rows. The first record must
 // equal expectedHeader. A header-only file returns no rows.
 func Read(path string, expectedHeader []string) ([][]string, error) {
+	return ReadOptional(path, expectedHeader, 0)
+}
+
+// ReadOptional is Read for a file whose last `optional` columns may be missing:
+// the first record must equal expectedHeader or expectedHeader without those
+// columns. The rows have as many values as the header the file has, so the
+// caller must accept the shorter ones.
+func ReadOptional(path string, expectedHeader []string, optional int) ([][]string, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -43,7 +55,9 @@ func Read(path string, expectedHeader []string) ([][]string, error) {
 	if len(records) == 0 {
 		return nil, fmt.Errorf("CSV %s is missing its header", path)
 	}
-	if !slices.Equal(records[0], expectedHeader) {
+	if !slices.Equal(records[0], expectedHeader) &&
+		!(optional > 0 && optional < len(expectedHeader) &&
+			slices.Equal(records[0], expectedHeader[:len(expectedHeader)-optional])) {
 		return nil, fmt.Errorf("CSV %s header = %q, want %q", path, records[0], expectedHeader)
 	}
 	if len(records) == 1 {

@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/tiagorocha94/household-webapp/internal/cashflow"
 )
@@ -80,6 +81,9 @@ func (w *Writer) UpsertMovement(m cashflow.MovementWrite) (created bool, err err
 			return false, fmt.Errorf("insert cashflow movement %s: %w", m.SyncID, err)
 		}
 		w.changed = true
+		if err := w.setTags(m.SyncID, m.Tags); err != nil {
+			return false, err
+		}
 		return true, nil
 	}
 	if ownerID != m.UserID {
@@ -107,7 +111,58 @@ func (w *Writer) UpsertMovement(m cashflow.MovementWrite) (created bool, err err
 	if n > 0 {
 		w.changed = true
 	}
+	if err := w.setTags(m.SyncID, m.Tags); err != nil {
+		return false, err
+	}
 	return false, nil
+}
+
+// setTags makes the movement's tags the given ones: nil leaves them as they
+// are, an empty list removes them. Tags that are already the same change
+// nothing and count as no change. The tags are expected to be checked already
+// (see cashflow.NormalizeTags); the database checks their length again.
+func (w *Writer) setTags(syncID string, tags *[]string) error {
+	if tags == nil {
+		return nil
+	}
+	var movementID int64
+	if err := w.tx.QueryRow("SELECT id FROM cashflow_movements WHERE sync_id = ?", syncID).Scan(&movementID); err != nil {
+		return fmt.Errorf("find cashflow movement %s for its tags: %w", syncID, err)
+	}
+
+	rows, err := w.tx.Query("SELECT tag FROM cashflow_movement_tags WHERE movement_id = ? ORDER BY tag", movementID)
+	if err != nil {
+		return fmt.Errorf("read the tags of cashflow movement %s: %w", syncID, err)
+	}
+	defer rows.Close()
+	var current []string
+	for rows.Next() {
+		var tag string
+		if err := rows.Scan(&tag); err != nil {
+			return fmt.Errorf("scan a tag of cashflow movement %s: %w", syncID, err)
+		}
+		current = append(current, tag)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("read the tags of cashflow movement %s: %w", syncID, err)
+	}
+	rows.Close()
+
+	if slices.Equal(current, *tags) {
+		return nil
+	}
+	if _, err := w.tx.Exec("DELETE FROM cashflow_movement_tags WHERE movement_id = ?", movementID); err != nil {
+		return fmt.Errorf("clear the tags of cashflow movement %s: %w", syncID, err)
+	}
+	for _, tag := range *tags {
+		if _, err := w.tx.Exec(
+			"INSERT INTO cashflow_movement_tags (movement_id, tag) VALUES (?, ?)", movementID, tag,
+		); err != nil {
+			return fmt.Errorf("add tag %q to cashflow movement %s: %w", tag, syncID, err)
+		}
+	}
+	w.changed = true
+	return nil
 }
 
 // DeleteMovement removes the person's movement with this sync ID and reports

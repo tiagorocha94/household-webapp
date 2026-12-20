@@ -227,6 +227,63 @@ func TestInfoReportsTheSyncAPIVersion(t *testing.T) {
 	}
 }
 
+// A phone sends tags only to a server that lists "tags" here: an older one
+// would ignore them and still answer ok.
+func TestInfoReportsTheSyncFeatures(t *testing.T) {
+	t.Parallel()
+
+	srv, _ := newTestServer(t)
+	response := serveRequest(t, srv, http.MethodGet, "/api/v1/info", nil, "")
+	assertAPIStatus(t, response, http.StatusOK)
+	features, ok := decodeAPI(t, response).(map[string]any)["features"].([]any)
+	if !ok || len(features) != 1 || features[0] != "tags" {
+		t.Errorf("features = %#v, want [tags]", features)
+	}
+}
+
+func TestSyncStoresTagsAndTheMovementsAnswerCarriesThem(t *testing.T) {
+	t.Parallel()
+
+	srv, db := newTestServer(t)
+	testutil.MustExec(t, db, `INSERT INTO cashflow_categories (name, direction, icon, color) VALUES ('food', 'expense', 'utensils', '#E76F51')`)
+	alice := enrolDevice(t, db, "alice")
+
+	withTags := func(n int, tags string) string {
+		return fmt.Sprintf(`{"op":"upsert","syncId":%q,"category":"food","date":"2026-03-05","amountCents":4000,"description":"lunch","tags":%s}`, syncID(n), tags)
+	}
+	body := batch(
+		withTags(1, `["Holiday","kids"]`),
+		withTags(2, `["a","b","c","d"]`),
+		upsertOp(3, "2026-03-06", 100, "no tags key"),
+	)
+	response := serveRequestWith(t, srv, http.MethodPost, syncPath, nil, body, alice)
+	assertAPIStatus(t, response, http.StatusOK)
+	results := decodeAPI(t, response).(map[string]any)["results"].([]any)
+	for i, want := range []string{"ok", "rejected", "ok"} {
+		if got := results[i].(map[string]any)["status"]; got != want {
+			t.Errorf("result %d status = %v, want %s", i, got, want)
+		}
+	}
+
+	cookie := loginTestUser(t, srv, "alice", "alice-password")
+	response = serveRequest(t, srv, http.MethodGet, "/api/v1/cashflow/months/2026-03/movements", cookie, "")
+	assertAPIStatus(t, response, http.StatusOK)
+	tagsOf := map[string]any{}
+	for _, item := range decodeAPI(t, response).([]any) {
+		m := item.(map[string]any)
+		tagsOf[m["description"].(string)] = m["tags"]
+	}
+	if got := fmt.Sprint(tagsOf["lunch"]); got != "[holiday kids]" {
+		t.Errorf("tags of the tagged movement = %v, want [holiday kids]", got)
+	}
+	if got, ok := tagsOf["no tags key"].([]any); !ok || len(got) != 0 {
+		t.Errorf("tags of the untagged movement = %#v, want an empty list", tagsOf["no tags key"])
+	}
+	if len(tagsOf) != 2 {
+		t.Errorf("movements = %v, want the two that were accepted", tagsOf)
+	}
+}
+
 // TestDeviceTokenReadsGoalsButNotOtherData checks the one read-only area that
 // phones may read (ADR 012): goals, with the session cookie or a device token.
 // TestDeviceTokenReadsTheBudgetTotalsOnly checks that a device reads the

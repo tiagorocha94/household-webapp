@@ -36,6 +36,9 @@ type SyncOperation struct {
 	Date        string
 	AmountCents money.Cents
 	Description string
+	// Tags are the movement's tags as the device sent them, not yet checked.
+	// Nil leaves the tags as they are; an empty list removes them.
+	Tags *[]string
 	// Detail is where the money went. Nil leaves the detail as it is; an empty
 	// Detail removes it.
 	Detail *details.Detail
@@ -122,6 +125,13 @@ func (s *Service) applyOperation(w *store.Writer, userID int64, op SyncOperation
 		}
 		if err := m.Validate(); err != nil {
 			return reasonOf(err), nil
+		}
+		if op.Tags != nil {
+			tags, err := cashflow.NormalizeTags(*op.Tags)
+			if err != nil {
+				return reasonOf(err), nil
+			}
+			m.Tags = &tags
 		}
 		in := details.Input{
 			UserID: userID, SyncID: op.SyncID, Category: m.Category,

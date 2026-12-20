@@ -18,7 +18,7 @@ import (
 	"github.com/tiagorocha94/household-webapp/internal/testutil"
 )
 
-var movementsHeader = []string{"user", "category", "date", "amount_cents", "description", "sync_id"}
+var movementsHeader = []string{"user", "category", "date", "amount_cents", "description", "sync_id", "tags"}
 
 type syncFixture struct {
 	svc            *Service

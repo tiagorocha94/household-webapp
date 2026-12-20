@@ -31,6 +31,9 @@ type apiSyncOperation struct {
 	Date        string      `json:"date"`
 	AmountCents money.Cents `json:"amountCents"`
 	Description string      `json:"description"`
+	// Tags is a pointer so that a movement without the key leaves its tags
+	// alone, and an empty list removes them.
+	Tags *[]string `json:"tags"`
 	// Detail is a pointer so that a movement without the key leaves its detail
 	// alone, and an empty object removes it.
 	Detail *apiSyncDetail `json:"detail"`
@@ -143,6 +146,7 @@ func (h *Handler) Sync(r *http.Request) (any, error) {
 		ops = append(ops, service.SyncOperation{
 			Op: o.Op, SyncID: o.SyncID, Category: o.Category, Date: o.Date,
 			AmountCents: o.AmountCents, Description: o.Description,
+			Tags:   o.Tags,
 			Detail: o.Detail.toDetail(),
 		})
 	}

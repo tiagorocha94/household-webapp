@@ -673,6 +673,7 @@ function addMovement(
   category: string,
   amountCents: number,
   description = '',
+  tags: string[] = [],
 ) {
   const c = categoryByName.get(category) as CashflowCategory;
   const date = `${month(offset)}-${String(day).padStart(2, '0')}`;
@@ -684,6 +685,7 @@ function addMovement(
     direction: c.direction,
     amountCents,
     description,
+    tags,
     createdAt: `${date}T09:00:00Z`,
   });
 }
@@ -695,9 +697,9 @@ for (let offset = -5; offset <= 0; offset++) {
   addMovement(offset, 2, 'alex', 'Mortgage', 70000, 'Mortgage');
   addMovement(offset, 5, 'alex', 'Groceries', 14000 + wobble);
   addMovement(offset, 19, 'alex', 'Groceries', 9000);
-  addMovement(offset, 6, 'maria', 'Groceries', 4500);
+  addMovement(offset, 6, 'maria', 'Groceries', 4500, '', ['kids']);
   addMovement(offset, 8, 'alex', 'Electricity', 9500, 'Electricity and water');
-  addMovement(offset, 10, 'maria', 'Transportation', 4000, 'Monthly pass');
+  addMovement(offset, 10, 'maria', 'Transportation', 4000, 'Monthly pass', ['commute']);
   addMovement(offset, 12, 'alex', 'Transportation', 3500);
   addMovement(offset, 21, 'alex', 'Restaurant', 6000 + wobble / 2);
   addMovement(offset, 14, 'maria', 'Restaurant', 5500);

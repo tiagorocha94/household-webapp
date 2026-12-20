@@ -76,6 +76,8 @@ export interface paths {
                             version: string;
                             /** @description The version of the sync protocol (POST /sync/cashflow). It goes up when a change would break an app built for the old one. */
                             syncApi: number;
+                            /** @description Optional additions to the sync protocol that this server supports. An app sends the fields of a feature only when it is listed here, because an older server ignores fields it does not know and still answers ok. tags: a movement can have up to three tags (ADR 025). A server from before this list existed does not send it. */
+                            features: "tags"[];
                             /** @description The feature modules this server runs (set by modules in config.yaml). The routes of a module that is not listed answer 404. */
                             modules: ("cashflow" | "goals" | "savings" | "credits" | "investments" | "insurance")[];
                         };
@@ -1623,6 +1625,8 @@ export interface components {
             amountCents?: number;
             /** @description Optional note, trimmed. For upsert. */
             description?: string;
+            /** @description Up to three tags (ADR 025), for upsert only. They are stored trimmed, in lower case and without repeats, so Holiday and holiday are one tag. A tag is not empty and has no comma, no `|` and no control character. Leaving the key out keeps the tags the movement has; an empty list removes them. More than three tags, or a bad one, rejects the operation. Send it only when `features` in `GET /info` lists `tags`: an older server ignores it and still answers ok. */
+            tags?: string[];
             detail?: components["schemas"]["SyncDetail"];
         };
         /** @description Where the money of the movement went (ADR 021). For upsert only. Leaving it out keeps the detail the movement has; an empty object removes it. The movement and its detail are written together or not at all. */
@@ -2203,6 +2207,8 @@ export interface components {
             /** @description Always positive; direction says which way the money moved. */
             amountCents: number;
             description: string;
+            /** @description The tags of the movement (ADR 025), in lower case and alphabetical order. Empty when it has none. */
+            tags: string[];
             /** Format: date-time */
             createdAt: string;
         };
