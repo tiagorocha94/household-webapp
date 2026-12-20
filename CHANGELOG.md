@@ -4,6 +4,9 @@ User-facing changes only. Describes what users can see and do in the application
 
 ## [Unreleased]
 
+### Cashflow
+- A movement can carry up to **3 tags** (for example `holiday` or `kids`), set from the phone app and shown in the **Tags** column of the movements table, which can be sorted. Tags are stored in lowercase. The movements CSV gets an optional seventh column, `tags`, with the tags joined by `|`; the server adds it itself on the next start and a file without it still loads (see [Cashflow CSV files](docs/modules/cashflow/csv.md)). `GET /api/v1/info` lists `features: ["tags"]`, so **update the server before the phones**.
+
 ## [v0.4.0] - 2026-12-19
 
 A new insurance module with policies and premiums, a credit's real cost, an accumulated balance on the cashflow chart and pie charts on the net worth page.

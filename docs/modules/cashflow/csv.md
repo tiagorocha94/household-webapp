@@ -49,8 +49,12 @@ names, directions, icons and colours; keep the two identical.
 | amount_cents | Amount, positive, in raw integer cents               |
 | description  | Optional description                                 |
 | sync_id      | Lowercase UUID naming the movement, unique in the file |
+| tags         | Optional, up to 3 tags joined by `\|`, lowercase       |
 
-All six columns are required (the file must have exactly this header). The
+The first six columns are required and `tags` is optional: a file with the
+six-column header still loads and means no tags. The server always writes the
+seventh column when it exports, so it appears by itself on the next start
+([ADR 025](../../decisions/025-movement-tags.md)). The
 `sync_id` is made by the device that recorded the movement and never changes, so
 a retried or edited send finds the same movement
 ([ADR 011](../../decisions/011-devices-write-cashflow-movements.md)). A file
