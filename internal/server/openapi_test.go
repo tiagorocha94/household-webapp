@@ -279,8 +279,11 @@ func TestOpenAPIMatchesResponses(t *testing.T) {
 	salaryMovementID := testutil.MustExec(t, db,
 		`INSERT INTO cashflow_movements (sync_id, user_id, category_id, date, amount_cents, description) VALUES ('00000000-0000-4000-8000-000000000001', ?, ?, '2026-01-02', 200000, 'January salary')`, testerID, salaryID)
 	testutil.MustExec(t, db, `INSERT INTO cashflow_movement_tags (movement_id, tag) VALUES (?, 'holiday')`, salaryMovementID)
-	testutil.MustExec(t, db,
+	// The movements list is newest first and the shape check reads only the first item,
+	// so this movement is the one that needs a tag.
+	foodMovementID := testutil.MustExec(t, db,
 		`INSERT INTO cashflow_movements (sync_id, user_id, category_id, date, amount_cents) VALUES ('00000000-0000-4000-8000-000000000002', ?, ?, '2026-01-05', 5000)`, testerID, foodID)
+	testutil.MustExec(t, db, `INSERT INTO cashflow_movement_tags (movement_id, tag) VALUES (?, 'holiday')`, foodMovementID)
 
 	// The overview reads the current month, so give it income and an expense
 	// over the budget to report as something that needs attention.
