@@ -286,9 +286,15 @@ describe('movementSortValues', () => {
     username: 'ana',
     category: 'Groceries',
     description: 'Market',
+    tags: ['holiday', 'kids'],
     direction: 'expense' as const,
     amountCents: 1250,
   };
+
+  it('sorts the tags column by its tags in order', () => {
+    expect(movementSortValues.tags(movement as never)).toBe('holiday kids');
+    expect(movementSortValues.tags({ ...movement, tags: [] } as never)).toBe('');
+  });
 
   it('sorts each column by what it shows', () => {
     expect(movementSortValues.date(movement as never)).toBe('2026-10-03');
