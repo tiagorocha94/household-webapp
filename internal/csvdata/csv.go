@@ -55,9 +55,9 @@ func ReadOptional(path string, expectedHeader []string, optional int) ([][]strin
 	if len(records) == 0 {
 		return nil, fmt.Errorf("CSV %s is missing its header", path)
 	}
-	if !slices.Equal(records[0], expectedHeader) &&
-		!(optional > 0 && optional < len(expectedHeader) &&
-			slices.Equal(records[0], expectedHeader[:len(expectedHeader)-optional])) {
+	shortHeader := optional > 0 && optional < len(expectedHeader) &&
+		slices.Equal(records[0], expectedHeader[:len(expectedHeader)-optional])
+	if !slices.Equal(records[0], expectedHeader) && !shortHeader {
 		return nil, fmt.Errorf("CSV %s header = %q, want %q", path, records[0], expectedHeader)
 	}
 	if len(records) == 1 {

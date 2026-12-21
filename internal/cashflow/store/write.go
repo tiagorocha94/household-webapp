@@ -117,6 +117,40 @@ func (w *Writer) UpsertMovement(m cashflow.MovementWrite) (created bool, err err
 	return false, nil
 }
 
+// DeleteMovement removes the person's movement with this sync ID and reports
+// whether there was one. Deleting a movement that does not exist is not an
+// error, so a repeated delete is harmless. It fails with ErrSyncIDTaken when the
+// sync ID belongs to another person.
+func (w *Writer) DeleteMovement(userID int64, syncID string) (deleted bool, err error) {
+	ownerID, found, err := w.owner(syncID)
+	if err != nil {
+		return false, err
+	}
+	if !found {
+		return false, nil
+	}
+	if ownerID != userID {
+		return false, fmt.Errorf("movement %s: %w", syncID, cashflow.ErrSyncIDTaken)
+	}
+	if _, err := w.tx.Exec("DELETE FROM cashflow_movements WHERE sync_id = ?", syncID); err != nil {
+		return false, fmt.Errorf("delete cashflow movement %s: %w", syncID, err)
+	}
+	w.changed = true
+	return true, nil
+}
+
+// owner returns the person a sync ID belongs to, and whether it exists.
+func (w *Writer) owner(syncID string) (userID int64, found bool, err error) {
+	err = w.tx.QueryRow("SELECT user_id FROM cashflow_movements WHERE sync_id = ?", syncID).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, fmt.Errorf("find cashflow movement %s: %w", syncID, err)
+	}
+	return userID, true, nil
+}
+
 // setTags makes the movement's tags the given ones: nil leaves them as they
 // are, an empty list removes them. Tags that are already the same change
 // nothing and count as no change. The tags are expected to be checked already
@@ -163,38 +197,4 @@ func (w *Writer) setTags(syncID string, tags *[]string) error {
 	}
 	w.changed = true
 	return nil
-}
-
-// DeleteMovement removes the person's movement with this sync ID and reports
-// whether there was one. Deleting a movement that does not exist is not an
-// error, so a repeated delete is harmless. It fails with ErrSyncIDTaken when the
-// sync ID belongs to another person.
-func (w *Writer) DeleteMovement(userID int64, syncID string) (deleted bool, err error) {
-	ownerID, found, err := w.owner(syncID)
-	if err != nil {
-		return false, err
-	}
-	if !found {
-		return false, nil
-	}
-	if ownerID != userID {
-		return false, fmt.Errorf("movement %s: %w", syncID, cashflow.ErrSyncIDTaken)
-	}
-	if _, err := w.tx.Exec("DELETE FROM cashflow_movements WHERE sync_id = ?", syncID); err != nil {
-		return false, fmt.Errorf("delete cashflow movement %s: %w", syncID, err)
-	}
-	w.changed = true
-	return true, nil
-}
-
-// owner returns the person a sync ID belongs to, and whether it exists.
-func (w *Writer) owner(syncID string) (userID int64, found bool, err error) {
-	err = w.tx.QueryRow("SELECT user_id FROM cashflow_movements WHERE sync_id = ?", syncID).Scan(&userID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, false, nil
-	}
-	if err != nil {
-		return 0, false, fmt.Errorf("find cashflow movement %s: %w", syncID, err)
-	}
-	return userID, true, nil
 }
