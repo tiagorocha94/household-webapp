@@ -199,7 +199,7 @@ export function isMonthView(value: string): value is MonthView {
 }
 
 /** The columns a month's movements can be sorted by. */
-export type MovementColumn = 'date' | 'user' | 'category' | 'description' | 'amount';
+export type MovementColumn = 'date' | 'user' | 'category' | 'description' | 'tags' | 'amount';
 
 /** The value each column sorts by. */
 export const movementSortValues: Record<
@@ -210,5 +210,6 @@ export const movementSortValues: Record<
   user: (m) => m.username,
   category: (m) => m.category,
   description: (m) => m.description,
+  tags: (m) => m.tags.join(' '),
   amount: (m) => signedAmount(m),
 };

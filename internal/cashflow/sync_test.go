@@ -57,7 +57,7 @@ func importedSample(t *testing.T) (*sql.DB, string) {
 
 func movementRows(t *testing.T, dir string) [][]string {
 	t.Helper()
-	rows, err := csvdata.Read(filepath.Join(dir, "cashflow_movements.csv"), movementsHeader)
+	rows, err := csvdata.Read(filepath.Join(dir, "cashflow_movements.csv"), movementsHeaderTags)
 	if err != nil {
 		t.Fatalf("read movements file: %v", err)
 	}

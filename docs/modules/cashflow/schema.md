@@ -24,6 +24,9 @@ column lists live there. Shared conventions:
 - Every movement has a `sync_id`, a 36-character UUID that is unique. Nothing
   else about a movement is unique: identical rows may repeat, each with its own
   `sync_id`.
+- `cashflow_movement_tags` holds a movement's tags (`movement_id`, `tag`, the
+  pair is the key), at most 3 per movement, lowercase, without `,` or `|`. They
+  are removed with the movement and exported in the `tags` column.
 - `cashflow_csv_state` is one row of bookkeeping (`revision`, `csv_revision`)
   that tells whether `cashflow_movements.csv` is behind the database. It is
   created the first time it is needed and is not exported.
@@ -53,6 +56,7 @@ at the person's first movement.
 ```text
 users
   ├─ cashflow_movements (ON DELETE CASCADE)
+  │    └─ cashflow_movement_tags (ON DELETE CASCADE)
   └─ cashflow_balances (ON DELETE CASCADE)
 cashflow_budget_groups
   └─ cashflow_categories (ON DELETE SET NULL)

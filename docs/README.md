@@ -45,3 +45,4 @@
 - [022 Enrolled devices read savings, investments and credits](decisions/022-devices-read-savings-investments-credits.md)
 - [023 Goals are closed by hand and settle to zero](decisions/023-goals-are-closed-by-hand.md)
 - [024 Insurance is its own module, linked to movements and credits](decisions/024-insurance-module.md)
+- [025 Movements carry up to three tags, set from the phone](decisions/025-movement-tags.md)

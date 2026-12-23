@@ -116,6 +116,7 @@ type apiMovement struct {
 	Direction   string      `json:"direction"`
 	AmountCents money.Cents `json:"amountCents"`
 	Description string      `json:"description"`
+	Tags        []string    `json:"tags"`
 	CreatedAt   time.Time   `json:"createdAt"`
 }
 
@@ -228,10 +229,15 @@ func (h *Handler) ListMonthMovements(r *http.Request) (any, error) {
 	}
 	out := make([]apiMovement, 0, len(movements))
 	for _, m := range movements {
+		tags := m.Tags
+		if tags == nil {
+			// A movement without tags answers [], not null.
+			tags = []string{}
+		}
 		out = append(out, apiMovement{
 			ID: m.ID, Date: m.Date, Username: m.Username, Category: m.Category,
 			Direction: m.Direction, AmountCents: m.AmountCents,
-			Description: m.Description, CreatedAt: m.CreatedAt,
+			Description: m.Description, Tags: tags, CreatedAt: m.CreatedAt,
 		})
 	}
 	return out, nil

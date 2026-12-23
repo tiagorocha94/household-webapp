@@ -71,7 +71,7 @@ func (r *Runner) Import(db *sql.DB, dir string) error {
 	for _, m := range r.modules {
 		files := make(map[string][][]string)
 		for _, spec := range m.Files() {
-			rows, err := csvdata.Read(filepath.Join(dir, spec.Name), spec.Header)
+			rows, err := csvdata.ReadOptional(filepath.Join(dir, spec.Name), spec.Header, spec.Optional)
 			if err != nil {
 				if os.IsNotExist(err) {
 					continue

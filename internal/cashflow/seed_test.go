@@ -17,8 +17,11 @@ import (
 var (
 	groupsHeader     = []string{"name", "share_pct"}
 	categoriesHeader = []string{"name", "direction", "icon", "color", "budget_group", "role"}
-	movementsHeader  = []string{"user", "category", "date", "amount_cents", "description", "sync_id"}
-	balancesHeader   = []string{"user", "month", "balance_cents"}
+	// movementsHeader is the header from before tags, which a file may still
+	// have; movementsHeaderTags is the one Export writes.
+	movementsHeader     = []string{"user", "category", "date", "amount_cents", "description", "sync_id"}
+	movementsHeaderTags = []string{"user", "category", "date", "amount_cents", "description", "sync_id", "tags"}
+	balancesHeader      = []string{"user", "month", "balance_cents"}
 )
 
 // sampleCategories and sampleMovements are in the exact order Export writes
@@ -173,6 +176,8 @@ func TestCashflowDerivedFiguresAndRoundTrip(t *testing.T) {
 	if err := runner.Export(db, exportDir); err != nil {
 		t.Fatalf("Export() error = %v", err)
 	}
+	// The sample movements file is from before tags (six columns), so the export
+	// must have the same rows plus an empty tags column.
 	for name, header := range map[string][]string{
 		"cashflow_budget_groups.csv": groupsHeader,
 		"cashflow_categories.csv":    categoriesHeader,
@@ -182,9 +187,21 @@ func TestCashflowDerivedFiguresAndRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatalf("read source %s: %v", name, err)
 		}
-		got, err := csvdata.Read(filepath.Join(exportDir, name), header)
+		exportHeader := header
+		if name == "cashflow_movements.csv" {
+			exportHeader = movementsHeaderTags
+		}
+		got, err := csvdata.Read(filepath.Join(exportDir, name), exportHeader)
 		if err != nil {
 			t.Fatalf("read export %s: %v", name, err)
+		}
+		if name == "cashflow_movements.csv" {
+			for i, row := range got {
+				if row[6] != "" {
+					t.Errorf("exported movement %d has tags %q, want none", i+1, row[6])
+				}
+				got[i] = row[:6]
+			}
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("exported %s = %#v, want %#v", name, got, want)

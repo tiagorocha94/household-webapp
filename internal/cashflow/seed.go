@@ -33,7 +33,7 @@ var (
 
 	groupsHeader     = []string{"name", "share_pct"}
 	categoriesHeader = []string{"name", "direction", "icon", "color", "budget_group", "role"}
-	movementsHeader  = []string{"user", "category", "date", "amount_cents", "description", "sync_id"}
+	movementsHeader  = []string{"user", "category", "date", "amount_cents", "description", "sync_id", "tags"}
 	balancesHeader   = []string{"user", "month", "balance_cents"}
 )
 
@@ -49,17 +49,21 @@ type movementRow struct {
 	date        string
 	cents       money.Cents
 	description string
+	// tags are the movement's tags in alphabetical order, or nil for none.
+	tags []string
 }
 
 // Name returns the module's name for logs and errors.
 func (SeedModule) Name() string { return "cashflow" }
 
-// Files lists the CSV files the module imports, with their headers.
+// Files lists the CSV files the module imports, with their headers. A
+// movements file from before tags has no tags column and is still read; the
+// export that follows the import writes it with the column.
 func (SeedModule) Files() []csvdata.File {
 	return []csvdata.File{
 		{Name: groupsFile, Header: groupsHeader},
 		{Name: categoriesFile, Header: categoriesHeader},
-		{Name: movementsFile, Header: movementsHeader},
+		{Name: movementsFile, Header: movementsHeader, Optional: 1},
 		{Name: balancesFile, Header: balancesHeader},
 	}
 }
@@ -206,7 +210,9 @@ func exportCategories(db database.Querier) ([][]string, error) {
 
 func exportMovements(db database.Querier) ([][]string, error) {
 	rows, err := db.Query(
-		`SELECT u.username, c.name, m.date, m.amount_cents, COALESCE(m.description, ''), m.sync_id
+		`SELECT u.username, c.name, m.date, m.amount_cents, COALESCE(m.description, ''), m.sync_id,
+		        COALESCE((SELECT GROUP_CONCAT(t.tag, '|') FROM cashflow_movement_tags t
+		                  WHERE t.movement_id = m.id), '')
 		 FROM cashflow_movements m
 		 JOIN users u ON u.id = m.user_id
 		 JOIN cashflow_categories c ON c.id = m.category_id
@@ -219,12 +225,17 @@ func exportMovements(db database.Querier) ([][]string, error) {
 
 	result := [][]string{movementsHeader}
 	for rows.Next() {
-		var user, category, date, description, syncID string
+		var user, category, date, description, syncID, tags string
 		var cents money.Cents
-		if err := rows.Scan(&user, &category, &date, &cents, &description, &syncID); err != nil {
+		if err := rows.Scan(&user, &category, &date, &cents, &description, &syncID, &tags); err != nil {
 			return nil, fmt.Errorf("scan cashflow movement for export: %w", err)
 		}
-		result = append(result, []string{user, category, date, csvdata.FormatCents(cents), description, syncID})
+		// The tags go out in alphabetical order, whatever order the database
+		// concatenated them in, so unchanged data exports identically.
+		result = append(result, []string{
+			user, category, date, csvdata.FormatCents(cents), description, syncID,
+			JoinTags(SplitTags(tags)),
+		})
 	}
 	return result, rows.Err()
 }
@@ -429,7 +440,7 @@ func loadIDs(q database.Querier, query string) (map[string]int64, error) {
 }
 
 func movementKey(r movementRow) string {
-	return fmt.Sprintf("%s|%s|%d|%d|%s", r.syncID, r.date, r.categoryID, r.cents, r.description)
+	return fmt.Sprintf("%s|%s|%d|%d|%s\x00%s", r.syncID, r.date, r.categoryID, r.cents, r.description, JoinTags(r.tags))
 }
 
 // mirrorMovements reconciles the movements of every user with the file. Rows
@@ -480,6 +491,12 @@ func mirrorMovements(q database.Querier, rows [][]string) error {
 			return fmt.Errorf("row %d: amount_cents must be positive", i+2)
 		}
 		r.description = strings.TrimSpace(row[4])
+		if len(row) > 6 {
+			// A file from before tags has no seventh column: no tags.
+			if r.tags, err = parseTagsCell(row[6]); err != nil {
+				return fmt.Errorf("row %d: tags: %w", i+2, err)
+			}
+		}
 		byUser[userID] = append(byUser[userID], r)
 	}
 
@@ -496,13 +513,17 @@ func mirrorMovements(q database.Querier, rows [][]string) error {
 		}
 
 		replaced, err := csvdata.ClearIfChanged(q, "cashflow_movements", "user_id", userID,
-			`SELECT sync_id, date, category_id, amount_cents, COALESCE(description, '')
-			 FROM cashflow_movements WHERE user_id = ?`,
+			`SELECT m.sync_id, m.date, m.category_id, m.amount_cents, COALESCE(m.description, ''),
+			        COALESCE((SELECT GROUP_CONCAT(t.tag, '|') FROM cashflow_movement_tags t
+			                  WHERE t.movement_id = m.id), '')
+			 FROM cashflow_movements m WHERE m.user_id = ?`,
 			func(r *sql.Rows) (string, error) {
 				var row movementRow
-				if err := r.Scan(&row.syncID, &row.date, &row.categoryID, &row.cents, &row.description); err != nil {
+				var tags string
+				if err := r.Scan(&row.syncID, &row.date, &row.categoryID, &row.cents, &row.description, &tags); err != nil {
 					return "", err
 				}
+				row.tags = SplitTags(tags)
 				return movementKey(row), nil
 			}, keys)
 		if err != nil {
@@ -514,16 +535,49 @@ func mirrorMovements(q database.Querier, rows [][]string) error {
 	}
 	for _, userID := range changed {
 		for _, r := range byUser[userID] {
-			if _, err := q.Exec(
+			res, err := q.Exec(
 				`INSERT INTO cashflow_movements (sync_id, user_id, category_id, date, amount_cents, description)
 				 VALUES (?, ?, ?, ?, ?, NULLIF(?, ''))`,
 				r.syncID, userID, r.categoryID, r.date, r.cents, r.description,
-			); err != nil {
+			)
+			if err != nil {
 				return fmt.Errorf("insert cashflow movement for user %d on %s: %w", userID, r.date, err)
+			}
+			if len(r.tags) == 0 {
+				continue
+			}
+			movementID, err := res.LastInsertId()
+			if err != nil {
+				return fmt.Errorf("find the cashflow movement %s just inserted: %w", r.syncID, err)
+			}
+			for _, tag := range r.tags {
+				if _, err := q.Exec(
+					`INSERT INTO cashflow_movement_tags (movement_id, tag) VALUES (?, ?)`, movementID, tag,
+				); err != nil {
+					return fmt.Errorf("insert tag %q of cashflow movement %s: %w", tag, r.syncID, err)
+				}
 			}
 		}
 	}
 	return nil
+}
+
+// parseTagsCell reads the tags column of a movement row: tags joined by "|",
+// such as "holiday|kids", or an empty cell. The tags are checked and put in
+// their stored form (see NormalizeTags), so a file that spells one in capitals
+// or lists too many is read as lower case or refused with the reason.
+func parseTagsCell(cell string) ([]string, error) {
+	if strings.TrimSpace(cell) == "" {
+		return nil, nil
+	}
+	tags, err := NormalizeTags(strings.Split(cell, tagSeparator))
+	if err != nil {
+		return nil, err
+	}
+	if len(tags) == 0 {
+		return nil, nil
+	}
+	return tags, nil
 }
 
 // csvBehind reports whether devices changed the movements after the movements

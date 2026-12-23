@@ -42,6 +42,7 @@ For nested entities within a module:
 | `cashflow_categories`      | cashflow | Categories and their roles    |
 | `cashflow_budget_groups`   | cashflow | Budget groups                 |
 | `cashflow_movements`       | cashflow | Money in and out              |
+| `cashflow_movement_tags`   | cashflow | Tags on a movement            |
 | `cashflow_balances`        | cashflow | Typed bank balances           |
 | `cashflow_csv_state`       | cashflow | CSV revision bookkeeping      |
 

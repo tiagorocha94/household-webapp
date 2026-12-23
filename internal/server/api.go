@@ -12,6 +12,12 @@ import (
 // goes up when a change would break a phone that was built for the old one.
 const syncAPIVersion = 1
 
+// syncFeatures are the optional additions to the sync protocol this server
+// supports, reported in /info so a phone sends them only to a server that
+// understands them (an older server would ignore them without saying so).
+//   - "tags": a movement can carry up to three tags (ADR 025).
+var syncFeatures = []string{"tags"}
+
 // handle wires a read-only JSON endpoint behind authentication.
 func (s *Server) handle(action string, fn func(*http.Request) (any, error)) http.Handler {
 	return authapi.RequireAuth(s.authService, s.logger, s.adaptJSON(action, fn))
@@ -29,10 +35,12 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	_ = api.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
-// handleInfo reports which build is running, which sync protocol it speaks and
-// which feature modules it runs.
+// handleInfo reports which build is running, which sync protocol it speaks with
+// which optional features, and which feature modules it runs.
 func (s *Server) handleInfo(w http.ResponseWriter, r *http.Request) {
-	_ = api.WriteJSON(w, http.StatusOK, map[string]any{"version": s.version, "syncApi": syncAPIVersion, "modules": s.modules.Names()})
+	_ = api.WriteJSON(w, http.StatusOK, map[string]any{
+		"version": s.version, "syncApi": syncAPIVersion, "features": syncFeatures, "modules": s.modules.Names(),
+	})
 }
 
 // handleNotFound answers every unmatched request with a JSON error: 405 with

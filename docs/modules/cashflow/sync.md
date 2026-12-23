@@ -86,6 +86,13 @@ in the authentication guide.
   without a `detail` moves the payment to its month and amount, and is refused
   if the new month is outside the policy's months.
   `insurance_payments.csv` is rewritten after the batch.
+- **`tags`** (upsert, optional) is a list of up to 3 tags
+  ([ADR 025](../../decisions/025-movement-tags.md)). Each is trimmed,
+  lowercased, at most 24 characters and free of commas, `|` and control
+  characters; duplicates are dropped. Leaving `tags` out keeps the movement's
+  tags and `"tags": []` removes them. More than 3 tags or a bad tag is
+  `rejected`. A phone sends `tags` only when `GET /info` lists `tags` in
+  `features`, because an old server would ignore it.
 - **`delete`** removes the movement and its detail; snapshots stay. Deleting one that does not exist is fine.
 - Both are **idempotent**: sending a batch again changes nothing, not even the
   CSV revision, so a phone that lost the answer can simply send it again. If the
@@ -112,4 +119,6 @@ are saved.
 
 `GET /api/v1/info` reports `syncApi`, the version of this protocol (now 1). It
 goes up when a change would break an app built for the old one, so the phone can
-tell an old app from a new server.
+tell an old app from a new server. It also reports `features`, the optional
+abilities of this server (now `["tags"]`), which a phone checks before using
+them.
