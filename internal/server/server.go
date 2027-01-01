@@ -183,6 +183,7 @@ func (s *Server) routes() {
 		s.router.Handle("GET /api/v1/cashflow/months", s.handle("list cashflow months", s.cashflowHandler.ListMonths))
 		s.router.Handle("GET /api/v1/cashflow/months/{month}", s.handle("get cashflow month", s.cashflowHandler.GetMonth))
 		s.router.Handle("GET /api/v1/cashflow/months/{month}/movements", s.handle("list cashflow movements", s.cashflowHandler.ListMonthMovements))
+		s.router.Handle("GET /api/v1/cashflow/tags", s.handle("list cashflow tags", s.cashflowHandler.ListTagTotals))
 
 		// JSON API: the one write endpoint, for enrolled devices only (bearer
 		// token, not the session cookie).

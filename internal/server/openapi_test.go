@@ -333,6 +333,7 @@ func TestOpenAPIMatchesResponses(t *testing.T) {
 		"/cashflow/months":                   "/api/v1/cashflow/months",
 		"/cashflow/months/{month}":           "/api/v1/cashflow/months/2026-01",
 		"/cashflow/months/{month}/movements": "/api/v1/cashflow/months/2026-01/movements",
+		"/cashflow/tags":                     "/api/v1/cashflow/tags",
 	}
 
 	specPaths, _ := spec["paths"].(map[string]any)

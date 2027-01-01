@@ -397,3 +397,68 @@ func TestListMonthsAccumulatesTheNetFromTheFirstMonth(t *testing.T) {
 		t.Errorf("ListMonths() = %v, want %v", got, want)
 	}
 }
+
+func TestListTagTotalsCountsExpensesOnlyAndOverlaps(t *testing.T) {
+	t.Parallel()
+
+	db := testutil.NewDB(t)
+	service := New(store.New(db))
+
+	aliceID := testutil.InsertUser(t, db, "alice")
+	salaryID := testutil.MustExec(t, db,
+		`INSERT INTO cashflow_categories (name, direction, icon, color) VALUES ('salary', 'income', 'briefcase', '#16A34A')`)
+	foodID := testutil.MustExec(t, db,
+		`INSERT INTO cashflow_categories (name, direction, icon, color) VALUES ('food', 'expense', 'utensils', '#E76F51')`)
+	travelID := testutil.MustExec(t, db,
+		`INSERT INTO cashflow_categories (name, direction, icon, color) VALUES ('travel', 'expense', 'plane', '#2A9D8F')`)
+	for i, m := range []struct {
+		categoryID int64
+		date       string
+		cents      int64
+		tags       []string
+	}{
+		{salaryID, "2026-03-01", 300_000, []string{"holiday"}},
+		{foodID, "2026-03-02", 10_000, []string{"holiday", "kids"}},
+		{travelID, "2026-03-03", 50_000, []string{"holiday"}},
+		{foodID, "2027-01-04", 2_000, []string{"kids"}},
+		{foodID, "2027-01-05", 1_000, nil},
+	} {
+		id := testutil.MustExec(t, db,
+			`INSERT INTO cashflow_movements (sync_id, user_id, category_id, date, amount_cents) VALUES (?, ?, ?, ?, ?)`,
+			fmt.Sprintf("00000000-0000-4000-8000-%012d", i+1), aliceID, m.categoryID, m.date, m.cents)
+		for _, tag := range m.tags {
+			testutil.MustExec(t, db, `INSERT INTO cashflow_movement_tags (movement_id, tag) VALUES (?, ?)`, id, tag)
+		}
+	}
+
+	all, err := service.ListTagTotals("", "")
+	if err != nil {
+		t.Fatalf("ListTagTotals() error = %v", err)
+	}
+	if len(all) != 2 || all[0].Tag != "holiday" || all[0].ExpenseCents != 60_000 || all[0].MovementCount != 2 {
+		t.Fatalf("ListTagTotals() = %#v, want holiday first with 60000 over 2 expenses (income excluded)", all)
+	}
+	if len(all[0].Categories) != 2 || all[0].Categories[0].Category != "travel" || all[0].Categories[0].TotalCents != 50_000 {
+		t.Errorf("holiday categories = %#v, want travel (the largest) first", all[0].Categories)
+	}
+	if all[1].Tag != "kids" || all[1].ExpenseCents != 12_000 || all[1].MovementCount != 2 {
+		t.Errorf("kids = %#v, want 12000 over 2 movements (counted in both tags)", all[1])
+	}
+
+	year, err := service.ListTagTotals("2027-01", "2027-12")
+	if err != nil || len(year) != 1 || year[0].Tag != "kids" || year[0].ExpenseCents != 2_000 {
+		t.Errorf("ListTagTotals(2027) = %#v, %v, want only kids with 2000", year, err)
+	}
+	none, err := service.ListTagTotals("2030-01", "")
+	if err != nil || len(none) != 0 {
+		t.Errorf("ListTagTotals(empty period) = %v, %v, want none and no error", none, err)
+	}
+	for _, bad := range []string{"2026", "2026-13", "2026-03-01"} {
+		if _, err := service.ListTagTotals(bad, ""); !errors.Is(err, apperr.ErrBadRequest) {
+			t.Errorf("ListTagTotals(from=%q) error = %v, want bad request", bad, err)
+		}
+		if _, err := service.ListTagTotals("", bad); !errors.Is(err, apperr.ErrBadRequest) {
+			t.Errorf("ListTagTotals(to=%q) error = %v, want bad request", bad, err)
+		}
+	}
+}

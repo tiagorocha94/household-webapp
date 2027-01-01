@@ -132,6 +132,25 @@ type CategoryTotal struct {
 	Role string
 }
 
+// TagCategoryTotal is what one tag spent in one category.
+type TagCategoryTotal struct {
+	Tag           string
+	Category      string
+	TotalCents    money.Cents
+	MovementCount int
+}
+
+// TagTotal is what one tag spent over a period, split by category. A movement
+// with several tags counts in each of them, so tag totals overlap.
+type TagTotal struct {
+	Tag string
+	// ExpenseCents is the sum of the tag's expense movements.
+	ExpenseCents  money.Cents
+	MovementCount int
+	// Categories are the tag's spending by category, the largest first.
+	Categories []TagCategoryTotal
+}
+
 // UserTotal is the income, expenses and net of one person in a month.
 type UserTotal struct {
 	UserID       int64
