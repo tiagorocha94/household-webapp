@@ -1602,9 +1602,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description First month counted */
+                    /** @description First month counted, as YYYY-MM. Open when missing. */
                     from?: string;
-                    /** @description Last month counted */
+                    /** @description Last month counted, as YYYY-MM. Open when missing. */
                     to?: string;
                 };
                 header?: never;
