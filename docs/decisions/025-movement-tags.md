@@ -14,8 +14,9 @@ Decision:
   so the same set is always stored and exported the same way.
 - **Tags are assigned only from the phone**, through the sync `tags` field, like
   `detail` ([ADR 021](021-details-of-money-moved.md)). Leaving `tags` out keeps
-  the movement's tags; `"tags": []` clears them. The web app only shows them
-  (and, in a later step, groups by them).
+  the movement's tags; `"tags": []` clears them. The web app shows them and
+  reports by them: `GET /cashflow/tags` and the **By tag** page give each tag's
+  expenses, split by category, for all time or one year. Only expenses count.
 - **Storage**: a table `cashflow_movement_tags(movement_id, tag)`, removed with
   its movement. In `cashflow_movements.csv` an optional seventh column `tags`
   holds them joined by `|`.
