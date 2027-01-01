@@ -17,7 +17,7 @@ export const users = [
 /** A GET route: handle returns the body, or null for 404. */
 export interface MockRoute {
   pattern: RegExp;
-  handle: (ids: number[]) => unknown;
+  handle: (ids: number[], query: URLSearchParams) => unknown;
 }
 
 /** The month `offset` months from now, as "YYYY-MM". */
@@ -493,6 +493,7 @@ const entities: InvestmentEntity[] = [
 type CashflowCategory = Schemas['CashflowCategory'];
 type CashflowMonth = Schemas['CashflowMonth'];
 type CashflowMovement = Schemas['CashflowMovement'];
+type CashflowTagTotal = Schemas['CashflowTagTotal'];
 type CashflowCategoryTotal = Schemas['CashflowCategoryTotal'];
 type CashflowUserTotal = Schemas['CashflowUserTotal'];
 
@@ -698,7 +699,7 @@ for (let offset = -5; offset <= 0; offset++) {
   addMovement(offset, 5, 'alex', 'Groceries', 14000 + wobble);
   addMovement(offset, 19, 'alex', 'Groceries', 9000);
   addMovement(offset, 6, 'maria', 'Groceries', 4500, '', ['kids']);
-  addMovement(offset, 8, 'alex', 'Electricity', 9500, 'Electricity and water');
+  addMovement(offset, 8, 'alex', 'Electricity', 9500, 'Electricity and water', ['house']);
   addMovement(offset, 10, 'maria', 'Transportation', 4000, 'Monthly pass', ['commute']);
   addMovement(offset, 12, 'alex', 'Transportation', 3500);
   addMovement(offset, 21, 'alex', 'Restaurant', 6000 + wobble / 2);
@@ -708,8 +709,8 @@ for (let offset = -5; offset <= 0; offset++) {
 // Two identical movements on one day.
 addMovement(0, 6, 'maria', 'Groceries', 4500);
 // A one-off that pushes a month above its income.
-addMovement(-2, 15, 'alex', 'Insurance', 260000, 'Annual insurance');
-addMovement(-3, 20, 'maria', 'Others', 8900, 'Returned shoes');
+addMovement(-2, 15, 'alex', 'Insurance', 260000, 'Annual insurance', ['house']);
+addMovement(-3, 20, 'maria', 'Others', 8900, 'Returned shoes', ['kids']);
 
 const cashflowDates = (m: string) => cashflowMovements.filter((x) => x.date.startsWith(`${m}-`));
 
@@ -743,6 +744,36 @@ let runningCents = 0;
 for (const month of [...cashflowMonths].reverse()) {
   runningCents += month.netCents;
   month.accumulatedCents = runningCents;
+}
+
+/** Expenses per tag and category, like GET /cashflow/tags: a movement counts in each of its tags. */
+function cashflowTagTotals(from: string, to: string): CashflowTagTotal[] {
+  const byTag = new Map<string, Map<string, { cents: number; count: number }>>();
+  for (const x of cashflowMovements) {
+    const m = x.date.slice(0, 7);
+    if (x.direction !== 'expense' || (from && m < from) || (to && m > to)) continue;
+    for (const tag of x.tags) {
+      const categories = byTag.get(tag) ?? new Map();
+      const entry = categories.get(x.category) ?? { cents: 0, count: 0 };
+      entry.cents += x.amountCents;
+      entry.count += 1;
+      categories.set(x.category, entry);
+      byTag.set(tag, categories);
+    }
+  }
+  return [...byTag]
+    .map(([tag, categories]) => {
+      const rows = [...categories]
+        .map(([category, e]) => ({ category, totalCents: e.cents, movementCount: e.count }))
+        .sort((a, b) => b.totalCents - a.totalCents || a.category.localeCompare(b.category));
+      return {
+        tag,
+        expenseCents: rows.reduce((sum, r) => sum + r.totalCents, 0),
+        movementCount: rows.reduce((sum, r) => sum + r.movementCount, 0),
+        categories: rows,
+      };
+    })
+    .sort((a, b) => b.expenseCents - a.expenseCents || a.tag.localeCompare(b.tag));
 }
 
 function cashflowMonthDetail(m: string) {
@@ -1057,6 +1088,10 @@ export const routes: MockRoute[] = [
   },
   { pattern: /^\/cashflow\/categories$/, handle: () => cashflowCategories },
   { pattern: /^\/cashflow\/months$/, handle: () => cashflowMonths },
+  {
+    pattern: /^\/cashflow\/tags$/,
+    handle: (_, query) => cashflowTagTotals(query.get('from') ?? '', query.get('to') ?? ''),
+  },
   {
     pattern: /^\/cashflow\/months\/(\d{4})-(\d{2})$/,
     handle: (parts) => cashflowMonthDetail(monthOf(parts)),

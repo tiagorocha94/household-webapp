@@ -120,6 +120,22 @@ type apiMovement struct {
 	CreatedAt   time.Time   `json:"createdAt"`
 }
 
+// apiTagCategory is what a tag spent in one category.
+type apiTagCategory struct {
+	Category      string      `json:"category"`
+	TotalCents    money.Cents `json:"totalCents"`
+	MovementCount int         `json:"movementCount"`
+}
+
+// apiTagTotal is what a tag spent over the period. Tags overlap: a movement
+// with two tags counts in both.
+type apiTagTotal struct {
+	Tag           string           `json:"tag"`
+	ExpenseCents  money.Cents      `json:"expenseCents"`
+	MovementCount int              `json:"movementCount"`
+	Categories    []apiTagCategory `json:"categories"`
+}
+
 // New creates a cashflow Handler.
 func New(service *service.Service) *Handler {
 	return &Handler{service: service}
@@ -239,6 +255,31 @@ func (h *Handler) ListMonthMovements(r *http.Request) (any, error) {
 			Direction: m.Direction, AmountCents: m.AmountCents,
 			Description: m.Description, Tags: tags, CreatedAt: m.CreatedAt,
 		})
+	}
+	return out, nil
+}
+
+// ListTagTotals returns the expenses of each tag, the largest first, split by
+// category. The optional from and to query parameters are YYYY-MM months, both
+// included; without them the whole history counts. A malformed month is a bad
+// request.
+func (h *Handler) ListTagTotals(r *http.Request) (any, error) {
+	totals, err := h.service.ListTagTotals(r.URL.Query().Get("from"), r.URL.Query().Get("to"))
+	if err != nil {
+		return nil, err
+	}
+	out := make([]apiTagTotal, 0, len(totals))
+	for _, t := range totals {
+		tag := apiTagTotal{
+			Tag: t.Tag, ExpenseCents: t.ExpenseCents, MovementCount: t.MovementCount,
+			Categories: make([]apiTagCategory, 0, len(t.Categories)),
+		}
+		for _, c := range t.Categories {
+			tag.Categories = append(tag.Categories, apiTagCategory{
+				Category: c.Category, TotalCents: c.TotalCents, MovementCount: c.MovementCount,
+			})
+		}
+		out = append(out, tag)
 	}
 	return out, nil
 }

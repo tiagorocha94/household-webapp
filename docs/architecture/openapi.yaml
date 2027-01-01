@@ -418,6 +418,21 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CashflowMovement" } } } } }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
+  /cashflow/tags:
+    get:
+      summary: Expenses of each tag, split by category
+      description: >
+        Only expense movements count, and a movement with several tags counts in each of
+        them, so tag totals overlap and do not add up to the month total. Tags come
+        largest first. Tags without expenses in the period are left out. 400 when from or
+        to is malformed.
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' }, description: "First month counted, as YYYY-MM. Open when missing." }
+        - { name: to, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' }, description: "Last month counted, as YYYY-MM. Open when missing." }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CashflowTagTotal" } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     sessionCookie: { type: apiKey, in: cookie, name: session_token }
@@ -1019,6 +1034,23 @@ components:
         username: { type: string }
         incomeCents: { type: integer }
         putAsideCents: { type: integer }
+    CashflowTagTotal:
+      type: object
+      required: [tag, expenseCents, movementCount, categories]
+      properties:
+        tag: { type: string }
+        expenseCents: { type: integer, description: Sum of the tag's expense movements. }
+        movementCount: { type: integer }
+        categories:
+          type: array
+          description: The same expenses by category, the largest first.
+          items:
+            type: object
+            required: [category, totalCents, movementCount]
+            properties:
+              category: { type: string }
+              totalCents: { type: integer }
+              movementCount: { type: integer }
     CashflowMovement:
       type: object
       required: [id, date, username, category, direction, amountCents, description, tags, createdAt]

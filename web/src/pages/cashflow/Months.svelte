@@ -69,6 +69,7 @@
       <p class="muted">
         {t('cashflow.latestMonth')}
         <a href={href(`/cashflow/months/${latest.month}`)}>{formatMonth(latest.month)}</a>
+        · <a href={href('/cashflow/tags')}>{t('cashflow.byTag')}</a>
       </p>
       <Stats>
         <Stat

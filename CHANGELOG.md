@@ -6,6 +6,7 @@ User-facing changes only. Describes what users can see and do in the application
 
 ### Cashflow
 - A movement can carry up to **3 tags** (for example `holiday` or `kids`), set from the phone app and shown in the **Tags** column of the movements table, which can be sorted. Tags are stored in lowercase. The movements CSV gets an optional seventh column, `tags`, with the tags joined by `|`; the server adds it itself on the next start and a file without it still loads (see [Cashflow CSV files](docs/modules/cashflow/csv.md)). `GET /api/v1/info` lists `features: ["tags"]`, so **update the server before the phones**.
+- **By tag**, a link on the Cashflow page, shows the expenses of each tag for all time or for one year, and opens each tag to its split by category. Only expenses count, and a movement with several tags counts in each of them, so the totals overlap. `GET /api/v1/cashflow/tags` returns the same data.
 
 ## [v0.4.0] - 2026-12-19
 

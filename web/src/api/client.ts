@@ -25,6 +25,7 @@ export type CashflowGroupTotal = components['schemas']['CashflowGroupTotal'];
 export type CashflowUserTotal = components['schemas']['CashflowUserTotal'];
 export type NetWorthMonth = components['schemas']['NetWorthMonth'];
 export type CashflowUserMonth = components['schemas']['CashflowUserMonth'];
+export type CashflowTagTotal = components['schemas']['CashflowTagTotal'];
 export type CashflowMovement = components['schemas']['CashflowMovement'];
 export type Overview = components['schemas']['Overview'];
 export type OverviewAttention = components['schemas']['OverviewAttention'];
@@ -158,6 +159,8 @@ export const api = {
     unwrap(client.GET('/cashflow/months/{month}', { params: { path: { month } } })),
   cashflowMovements: (month: string) =>
     unwrap(client.GET('/cashflow/months/{month}/movements', { params: { path: { month } } })),
+  cashflowTags: (from?: string, to?: string) =>
+    unwrap(client.GET('/cashflow/tags', { params: { query: { from, to } } })),
   async logout(): Promise<void> {
     let result;
     try {

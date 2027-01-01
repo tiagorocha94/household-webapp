@@ -19,6 +19,7 @@
   import Contracts from './pages/credits/Contracts.svelte';
   import CashflowMonth from './pages/cashflow/Month.svelte';
   import CashflowMonths from './pages/cashflow/Months.svelte';
+  import CashflowTags from './pages/cashflow/Tags.svelte';
   import Goal from './pages/goals/Goal.svelte';
   import Home from './pages/Home.svelte';
   import Entities from './pages/investments/Entities.svelte';
@@ -53,6 +54,7 @@
     { name: 'entity', pattern: '/investments/entities/:id' },
     { name: 'instrument', pattern: '/investments/instruments/:id' },
     { name: 'cashflow', pattern: '/cashflow' },
+    { name: 'cashflow-tags', pattern: '/cashflow/tags' },
     { name: 'cashflow-month', pattern: '/cashflow/months/:month' },
     { name: 'cashflow-month-view', pattern: '/cashflow/months/:month/:view' },
   ];
@@ -166,6 +168,8 @@
             <Instrument {id} />
           {:else if match?.name === 'cashflow'}
             <CashflowMonths />
+          {:else if match?.name === 'cashflow-tags'}
+            <CashflowTags />
           {:else if match?.name === 'cashflow-month' && isMonth(monthParam)}
             <CashflowMonth month={monthParam} />
           {:else if match?.name === 'cashflow-month-view' && isMonth(monthParam) && isMonthView(viewParam) && viewParam !== 'summary'}
