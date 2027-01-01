@@ -39,7 +39,12 @@ createServer(async (req, res) => {
   console.log(req.method, url.pathname);
 
   if (req.method === 'GET' && path === '/healthz') return send(res, 200, { status: 'ok' });
-  if (req.method === 'GET' && path === '/info') return send(res, 200, { version: 'mock' });
+  if (req.method === 'GET' && path === '/info') return send(res, 200, {
+      version: 'mock',
+      syncApi: 1,
+      features: ['tags'],
+      modules: ['cashflow', 'goals', 'savings', 'credits', 'investments', 'insurance'],
+    });
 
   if (req.method === 'POST' && path === '/auth/login') {
     const { username, password } = JSON.parse((await readBody(req)) || '{}');
