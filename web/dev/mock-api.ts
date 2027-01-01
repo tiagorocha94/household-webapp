@@ -39,7 +39,8 @@ createServer(async (req, res) => {
   console.log(req.method, url.pathname);
 
   if (req.method === 'GET' && path === '/healthz') return send(res, 200, { status: 'ok' });
-  if (req.method === 'GET' && path === '/info') return send(res, 200, {
+  if (req.method === 'GET' && path === '/info')
+    return send(res, 200, {
       version: 'mock',
       syncApi: 1,
       features: ['tags'],
@@ -77,7 +78,7 @@ createServer(async (req, res) => {
     for (const route of routes) {
       const match = route.pattern.exec(path);
       if (match) {
-        const result = route.handle(match.slice(1).map(Number));
+        const result = route.handle(match.slice(1).map(Number), url.searchParams);
         return result === null ? send(res, 404, { error: 'Not Found' }) : send(res, 200, result);
       }
     }

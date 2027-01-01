@@ -6,6 +6,7 @@ import type {
   CashflowGroupTotal,
   CashflowMonth,
   CashflowMovement,
+  CashflowTagTotal,
 } from '../api/client';
 import { t } from './i18n/index.svelte';
 import { formatCents } from './money';
@@ -213,3 +214,19 @@ export const movementSortValues: Record<
   tags: (m) => m.tags.join(' '),
   amount: (m) => signedAmount(m),
 };
+
+/** The months a period covers, for the tags report: one year, or null for all time (no limits). */
+export function periodRange(year: string | null): { from?: string; to?: string } {
+  return year === null ? {} : { from: `${year}-01`, to: `${year}-12` };
+}
+
+/** Each category's share of one tag's expenses, 0 to 100, in the order given (the largest first). */
+export function tagCategoryShares(
+  tag: CashflowTagTotal,
+): { category: string; cents: number; sharePct: number }[] {
+  return tag.categories.map((c) => ({
+    category: c.category,
+    cents: c.totalCents,
+    sharePct: tag.expenseCents > 0 ? (c.totalCents * 100) / tag.expenseCents : 0,
+  }));
+}

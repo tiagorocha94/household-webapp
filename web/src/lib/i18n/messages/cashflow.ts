@@ -80,6 +80,16 @@ export const en = {
   'cashflow.noCashflow':
     'No cashflow yet. Movements appear here once they are added to the CSV files.',
   'cashflow.latestMonth': 'Latest month:',
+  'cashflow.byTag': 'By tag',
+  'cashflow.tagsTitle': 'Expenses by tag',
+  'cashflow.tagsPeriod': 'Period',
+  'cashflow.tagsAllTime': 'All time',
+  'cashflow.tagsNone': 'No tagged expenses in this period.',
+  'cashflow.tagsTag': 'Tag',
+  'cashflow.tagsNote':
+    'Expenses only. A movement with several tags counts in each of them, so the totals overlap and do not add up to the month total. Movements without a tag are not listed.',
+  'cashflow.tagsShow': 'Show the categories of {tag}',
+  'cashflow.tagsHide': 'Hide the categories of {tag}',
   'cashflow.incomeAndExpenses': 'Income and expenses',
   'cashflow.byYear': 'By year',
 
@@ -181,6 +191,16 @@ export const pt: Record<keyof typeof en, string> = {
   'cashflow.noCashflow':
     'Ainda não há cashflow. Os movimentos aparecem aqui depois de adicionados aos ficheiros CSV.',
   'cashflow.latestMonth': 'Último mês:',
+  'cashflow.byTag': 'Por etiqueta',
+  'cashflow.tagsTitle': 'Despesas por etiqueta',
+  'cashflow.tagsPeriod': 'Período',
+  'cashflow.tagsAllTime': 'Todo o período',
+  'cashflow.tagsNone': 'Sem despesas com etiqueta neste período.',
+  'cashflow.tagsTag': 'Etiqueta',
+  'cashflow.tagsNote':
+    'Só despesas. Um movimento com várias etiquetas conta em cada uma, por isso os totais sobrepõem-se e não somam o total do mês. Os movimentos sem etiqueta não aparecem.',
+  'cashflow.tagsShow': 'Mostrar as categorias de {tag}',
+  'cashflow.tagsHide': 'Esconder as categorias de {tag}',
   'cashflow.incomeAndExpenses': 'Receitas e despesas',
   'cashflow.byYear': 'Por ano',
 

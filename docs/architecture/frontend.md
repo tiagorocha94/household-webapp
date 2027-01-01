@@ -45,6 +45,7 @@ Updated line; reads inside a page leave it out.
 | `#/insurance`, `#/insurance/:id` | Insurance (policies, active ones first, with what was paid and the linked credit), one policy with its payments |
 | `#/investments`, `#/investments/entities/:id`, `#/investments/instruments/:id` | Investments (totals, where the money is, entities), one entity with its instruments, one instrument (history, contributions, value snapshots) |
 | `#/cashflow` | Cashflow: income and expenses by month and year with the accumulated balance as a line, the months |
+| `#/cashflow/tags` | Expenses by tag for all time or one year, each tag opening to its split by category |
 | `#/cashflow/months/:month` | A month's summary: totals, budget by group, top categories, latest movements |
 | `#/cashflow/months/:month/budget`, `/categories`, `/people`, `/movements` | The full budget by group (each group opens to its categories), categories (spending and income), by person (spent, put aside and cash per person, and the last six months of what each put aside), all movements |
 

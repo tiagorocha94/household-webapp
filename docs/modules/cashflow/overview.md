@@ -103,6 +103,12 @@ described below).
 - `/cashflow/months/{month}/movements`: the month's movements, newest date
   first. A malformed month is a 400; a month with no movements is an empty
   list, not a 404.
+- `/cashflow/tags`: the expenses of each tag, largest first, each with its
+  `categories` split (largest first). Income is not counted. A movement with
+  several tags counts in each, so the tags overlap and do not add up to the
+  month total. The optional `from` and `to` are `YYYY-MM` months, both
+  included, and leave that side open when missing; a malformed one is a 400.
+  Tags without expenses in the period are left out.
 
 The month is a filter rather than a stored parent, which is why the detail
 endpoint and the list endpoint differ for an empty month.

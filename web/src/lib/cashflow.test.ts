@@ -16,6 +16,8 @@ import {
   signedAmount,
   yearsOf,
   yearTotals,
+  periodRange,
+  tagCategoryShares,
 } from './cashflow';
 
 const compact = (text: string) => text.replace(/\s/g, '');
@@ -306,5 +308,29 @@ describe('movementSortValues', () => {
   it('sorts the amount with the direction applied', () => {
     expect(movementSortValues.amount(movement as never)).toBe(-1250);
     expect(movementSortValues.amount({ ...movement, direction: 'income' } as never)).toBe(1250);
+  });
+});
+
+describe('tags report', () => {
+  it('asks for the whole history or for one year', () => {
+    expect(periodRange(null)).toEqual({});
+    expect(periodRange('2026')).toEqual({ from: '2026-01', to: '2026-12' });
+  });
+
+  it("shares a tag's expenses between its categories", () => {
+    const tag = {
+      tag: 'holiday',
+      expenseCents: 60000,
+      movementCount: 2,
+      categories: [
+        { category: 'travel', totalCents: 45000, movementCount: 1 },
+        { category: 'food', totalCents: 15000, movementCount: 1 },
+      ],
+    };
+    expect(tagCategoryShares(tag).map((c) => [c.category, c.sharePct])).toEqual([
+      ['travel', 75],
+      ['food', 25],
+    ]);
+    expect(tagCategoryShares({ ...tag, expenseCents: 0 })[0].sharePct).toBe(0);
   });
 });
